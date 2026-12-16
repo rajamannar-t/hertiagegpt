@@ -15,9 +15,10 @@ class CuratedCorpusTests(unittest.TestCase):
     def test_repository_corpus_audit_and_coverage(self):
         report = audit()
         self.assertFalse(report["errors"], report)
-        self.assertEqual(report["records"], 88)
+        self.assertEqual(report["records"], 188)
         self.assertEqual(report["counts"], {"ap_monuments.json": 44, "ap_gi_products.json": 20,
-                                          "ap_culture.json": 18, "ap_history.json": 6})
+                                          "ap_culture.json": 18, "ap_history.json": 6,
+                                          "ap_history_expansion.json": 100})
         self.assertGreaterEqual(report["publishers"], 10)
 
     def test_stable_identity_and_every_label_exists(self):
@@ -33,8 +34,9 @@ class CuratedCorpusTests(unittest.TestCase):
                 self.assertTrue(meta["source_publisher"])
                 self.assertTrue(meta["source_locator"])
                 self.assertTrue(meta["last_verified"])
-        questions = load_questions()
-        self.assertEqual(len(questions), 24)
+        self.assertEqual(len(load_questions("phase35")), 24)
+        self.assertEqual(len(load_questions("phase36")), 24)
+        questions = load_questions("phase35") + load_questions("phase36")
         for q in questions:
             self.assertTrue(q["expected_facts"])
             self.assertTrue({(r["source_file"], r["record_id"]) for r in q["relevant_records"]} <= keys)
@@ -76,3 +78,32 @@ class CuratedCorpusTests(unittest.TestCase):
         self.assertIn("filing date is not necessarily the registration date", machilipatnam["text"])
         self.assertEqual(machilipatnam["source_date"], "2025-12-31")
         self.assertIn("Controller General", machilipatnam["source_publisher"])
+
+    def test_history_expansion_coverage_and_metadata(self):
+        from collections import Counter
+        path = ROOT / "datasets/ap_history_expansion.json"
+        records = json.loads(path.read_text(encoding="utf-8"))
+        self.assertEqual(len(records), 100)
+        self.assertEqual(len({r["text"] for r in records}), 100)
+        self.assertGreaterEqual(len({r["source_url"] for r in records}), 50)
+        self.assertEqual(Counter(r["history_period"] for r in records), {
+            "Ancient and early medieval": 25, "Medieval": 24, "Early modern and colonial": 16,
+            "Modern": 7, "Freedom movement and state formation": 10, "Archaeological evidence": 18,
+        })
+        text, meta = ingestion.load_file(path, path.name)[0]
+        self.assertEqual(meta["history_period"], records[0]["history_period"])
+        self.assertFalse(meta["district"])
+        self.assertFalse(meta["latitude"])
+        doc = {"id": meta["chunk_id"], "text": text, "metadata": meta}
+        self.assertIn("Historical period: " + meta["history_period"],
+                      Retriever.build_context_from_documents([doc]))
+        self.assertEqual(Retriever.build_sources([doc])[0]["history_period"], meta["history_period"])
+        self.assertEqual(Retriever.build_sources([doc])[0]["source_url"], records[0]["source_url"])
+
+    def test_history_audit_rejects_invalid_period(self):
+        row = json.loads((ROOT / "datasets/ap_history_expansion.json").read_text(encoding="utf-8"))[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "ap_history_expansion.json"
+            path.write_text(json.dumps([{**row, "history_period": "invented"}]), encoding="utf-8")
+            report = audit(Path(tmp), (path.name,))
+        self.assertIn("invalid historical collection identity or period", " ".join(report["errors"]))

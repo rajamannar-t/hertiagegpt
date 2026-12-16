@@ -5,7 +5,7 @@ Pradesh heritage and tourism, built by Raja Mannar (B.Tech, Artificial Intellige
 
 The chat uses SentenceTransformers embeddings, ChromaDB, and a Groq-hosted
 language model. Answers include numbered references to the exact retrieved chunks.
-The repository ships 108 original AP tourism records, 88 additional curated evidence records and a text reference file.
+The repository ships 108 original AP tourism records, 188 additional curated evidence records and a text reference file.
 
 ## Setup
 
@@ -326,3 +326,24 @@ from the original Phase 2 benchmark. Retrieval scores do not establish factual
 answer accuracy or independently benchmark generalization. Use the corpus
 validator and source-review workflow for future batches; do not scrape or
 redistribute restricted publisher material.
+
+
+## Phase 3.6 — Andhra historical evidence expansion (v1.3.3)
+
+Adds 100 history evidence records (including 18 catalogue-based archaeological
+records) from 60 distinct source URLs. The structured corpus now contains 296
+records: 108 legacy tourism and 188 curated, plus the existing text file.
+They are evidence items, not 296 unique places. Historical summaries distinguish
+documented events, source attributions, contested interpretations and historical
+geography. The new dataset does not assert present-day district or coordinates.
+
+```bash
+python -m preprocessing.validate_corpus
+python -m preprocessing.ingest_knowledge_base
+python -m test.evaluate_corpus --suite phase36 --modes dense hybrid reranked --k 5
+```
+
+The separate 24-question English development pilot does not alter the Phase 3.5
+suite; run `--suite phase35` for the original 24 questions. Neither measures
+answer accuracy, independent generalization or multilingual generation.
+See [history corpus card and source register](docs/ap_heritage_history_v1.md).

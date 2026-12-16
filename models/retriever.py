@@ -57,7 +57,8 @@ class Retriever:
             meta = item.get("metadata") or {}
             provenance = "\n".join(
                 f"{label}: {meta[field]}" for field, label in (
-                    ("record_type", "Record type"), ("source_publisher", "Publisher"),
+                    ("record_type", "Record type"), ("history_period", "Historical period"),
+                    ("source_publisher", "Publisher"),
                     ("source_locator", "Source locator"), ("source_date", "Source date"),
                     ("last_verified", "Source reviewed"), ("district_as_reported", "Historical district as reported by source"),
                     ("locality", "Locality"),
@@ -108,7 +109,7 @@ Content:
                 **{field: meta[field] for field in (
                     "record_type", "source_publisher", "source_locator", "source_date",
                     "last_verified", "reuse_note", "district_as_reported", "locality",
-                    "district_verified_source_url",
+                    "district_verified_source_url", "history_period",
                 ) if meta.get(field)},
             })
         return sources

@@ -304,3 +304,24 @@ class TestPipeline(unittest.TestCase):
         source = Retriever.build_sources([target])[0]
         self.assertEqual(source["source_number"], 1)
         self.assertEqual(source["source_url"], target["metadata"]["source_url"])
+
+    def test_phase36_history_retrieval_pilot(self):
+        report = evaluate_corpus(self.db, ("dense", "hybrid", "reranked"), 5, suite="phase36")
+        for mode, result in report["modes"].items():
+            summary = result["summary"]
+            print(f"\nHISTORY PILOT {mode}: {summary}", flush=True)
+            self.assertEqual(summary["n"], 24)
+            self.assertEqual(summary["errors"], 0)
+            # New corpus pilot; allow some semantically plausible alternate retrievals.
+            self.assertGreaterEqual(summary["hit"], 0.70)
+
+    def test_phase36_history_provenance_from_real_index(self):
+        docs = HybridRetriever(self.db).retrieve(
+            "Indian Museum accession 11359 copper plates Kalinga king Umavaraman", top_k=5)
+        target = next(d for d in docs if d["metadata"]["record_id"] == "AP-HIST36-DHAVALAPETA-PLATE")
+        source = Retriever.build_sources([target])[0]
+        self.assertEqual(source["history_period"], "Archaeological evidence")
+        self.assertEqual(source["source_publisher"], "Indian Museum, Kolkata")
+        self.assertEqual(source["source_locator"], "Accession 11359")
+        self.assertEqual(source["source_url"], "https://museumsofindia.gov.in/repository/record/im_kol-11359-52")
+        self.assertEqual(source["district"], "")

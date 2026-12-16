@@ -1,0 +1,314 @@
+[
+  {
+    "question": "Which Mauryan emperor's rock inscriptions are recorded at Erragudi and Rajula Mandagiri?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-MAURYAN-EDICTS"
+      }
+    ],
+    "expected_facts": "Ashoka (Mauryan emperor)."
+  },
+  {
+    "question": "Who is named as a ruler at Bhattiprolu around 230 BCE in the Guntur district profile?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-BHATTIPROLU-KUBERA"
+      }
+    ],
+    "expected_facts": "Kubera; approximate interpretation."
+  },
+  {
+    "question": "Where was Vijayapuri, the political centre of the Andhra Ikshvakus?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-IKSHVAKU-CAPITAL"
+      }
+    ],
+    "expected_facts": "Nagarjunakonda in the Krishna valley."
+  },
+  {
+    "question": "Which ruler's copper-plate charter mentions Kudurahara and provides evidence of the Brihatphalayanas?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-BRIHATPHALAYANA"
+      }
+    ],
+    "expected_facts": "Raja Jayavarman."
+  },
+  {
+    "question": "What present-day locality is identified with the Salankayana capital Vengipura?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-SALANKAYANA-CAPITAL"
+      }
+    ],
+    "expected_facts": "Peddavegi near Eluru."
+  },
+  {
+    "question": "Which dynasty's copper plate charters are connected with Chejerla in the IGNOU history unit?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-ANANDA-GOTRA"
+      }
+    ],
+    "expected_facts": "Anandagotrins."
+  },
+  {
+    "question": "Which Vishnukundin king's capital was Denduluru in the Eluru city historical account?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-VISHNUKUNDIN-DENDULURU"
+      }
+    ],
+    "expected_facts": "Vikramendra Varma."
+  },
+  {
+    "question": "What Eastern Chalukya king is credited in the district history with constructing the Shiva temple at Draksharama?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-VENGI-BHIMA"
+      }
+    ],
+    "expected_facts": "Chalukya Bhima I."
+  },
+  {
+    "question": "Who occupied Vengi when Danarnava fell in 973 CE?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-VENGI-DANARNAVA"
+      }
+    ],
+    "expected_facts": "Jata Choda Bhima."
+  },
+  {
+    "question": "Who patronised Nannaya's Telugu Mahabharata translation according to IGNOU?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-NANNAYA-PATRON"
+      }
+    ],
+    "expected_facts": "Rajaraja Narendra."
+  },
+  {
+    "question": "Which historical name of Nellore is mentioned as used until about the thirteenth century?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-NELLORE-SIMHAPURI"
+      }
+    ],
+    "expected_facts": "Vikrama Simhapuri."
+  },
+  {
+    "question": "Who were the Nayaka confederacy's leaders after the fall of the Kakatiyas in the Godavari district history?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-MUSUNURI"
+      }
+    ],
+    "expected_facts": "Prolaya Nayaka and Kapaya Nayaka."
+  },
+  {
+    "question": "Which early Reddi capital did Prolaya Vema Reddi have before the move to Kondaveedu, according to the historical Census account?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-REDDI-ADDANKI"
+      }
+    ],
+    "expected_facts": "Addanki."
+  },
+  {
+    "question": "What historic summer residence is identified at Penukonda fort?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-VIJ-PENUKONDA"
+      }
+    ],
+    "expected_facts": "Gagan Mahal."
+  },
+  {
+    "question": "When does the district account date Golconda's annexation of Chandragiri fort?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-CHANDRAGIRI-1646"
+      }
+    ],
+    "expected_facts": "1646."
+  },
+  {
+    "question": "Which ruler presented gifts at Dharanikota following his victory at Kondaveedu in 1515?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-KRISHNADEVARAYA-AMARAVATI"
+      }
+    ],
+    "expected_facts": "Krishnadevaraya."
+  },
+  {
+    "question": "Which Mughal emperor's 1765 farman is associated with British control of the Northern Circars?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-NORTHERN-CIRCARS"
+      }
+    ],
+    "expected_facts": "Shah Alam."
+  },
+  {
+    "question": "In 1904 which older districts contributed territory for the creation of Guntur district, including Vinukonda?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-GUNTUR-1904"
+      }
+    ],
+    "expected_facts": "Krishna and Nellore."
+  },
+  {
+    "question": "Who is associated with the Chirala-Perala protest against municipal taxation?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-CHIRALA-PERALA"
+      }
+    ],
+    "expected_facts": "Duggirala Gopala Krishnayya."
+  },
+  {
+    "question": "What was the Pullari levy in the Palnadu forest satyagraha?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-PALNADU-PULLARI"
+      }
+    ],
+    "expected_facts": "Grazing tax."
+  },
+  {
+    "question": "What does the 1953 parliamentary statement say about Madras city in the proposed Andhra State?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-ANDHRA-1952-DECISION"
+      }
+    ],
+    "expected_facts": "Madras city was excluded."
+  },
+  {
+    "question": "Which merchant is named in the Ikshvaku inscription on Nagarjunakonda lintel mar-scu-0013?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-NK-0013"
+      }
+    ],
+    "expected_facts": "Kumaranandin, son of Isvaradatta."
+  },
+  {
+    "question": "What royal dynasty and script are recorded in the Pushpabhadrasvamin pillar inscription at Nagarjunakonda?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-NK-0077"
+      }
+    ],
+    "expected_facts": "Ikshvaku dynasty; Sanskrit language, Brahmi script."
+  },
+  {
+    "question": "Which Kalinga king is associated with the Indian Museum copper plates accession 11359?",
+    "answerable": true,
+    "split": "history_development_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history_expansion.json",
+        "record_id": "AP-HIST36-DHAVALAPETA-PLATE"
+      }
+    ],
+    "expected_facts": "Umavaraman, approximately fifth century CE."
+  }
+]
