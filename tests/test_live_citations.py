@@ -21,6 +21,9 @@ class TestLiveCitationValidation(unittest.TestCase):
         self.assertEqual(reference_numbers(answer), {1, 2, 4})
         self.assertIsNone(validate_result(self.result(answer)))
 
+    def test_markdown_source_labels(self):
+        self.assertEqual(reference_numbers("**Source:** 1, and Source #2."), {1, 2})
+
     def test_numerical_facts_not_citations(self):
         self.assertEqual(reference_numbers("Discovered in 1807. The source describes caves."), set())
         self.assertIsNotNone(validate_result(self.result("Discovered in 1807.")))

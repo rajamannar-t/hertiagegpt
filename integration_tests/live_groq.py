@@ -1,25 +1,8 @@
 """Explicit live Groq smoke test after indexing; uses the user's local .env."""
-import re
-
 from config import Config
 from models.rag_engine import RAGEngine
 
-# Accept the preferred [SOURCE 1] as well as plain Source 1, Unicode whitespace,
-# and common lists/ranges such as Sources 1, 2 and 3 or Sources 1–3.
-# Use Unicode-aware regex matching rather than requiring literal square brackets.
-_SOURCE_REFERENCES = re.compile(
-    r"\bsources?\s+(\d+(?:\s*(?:[,;&/–—-]|\band\b)\s*(?:sources?\s+)?\d+)*)\b",
-    re.IGNORECASE,
-)
-
-
-def reference_numbers(answer):
-    """Extract numbered source references; not a factual-entailment check."""
-    return {
-        int(number)
-        for match in _SOURCE_REFERENCES.finditer(answer or "")
-        for number in re.findall(r"\d+", match.group(1))
-    }
+from models.citations import reference_numbers, citation_error
 
 
 def validate_result(result):
@@ -29,13 +12,7 @@ def validate_result(result):
     if not (result.get("answer") or "").strip():
         return "The answer is empty."
     valid = {source["source_number"] for source in result.get("sources", [])}
-    refs = reference_numbers(result["answer"])
-    if not refs:
-        return "No numbered source references found in the answer."
-    invalid = refs - valid
-    if invalid:
-        return f"Invalid source numbers: {sorted(invalid)}; available: {sorted(valid)}."
-    return None
+    return citation_error(result["answer"], valid)
 
 
 def main():
@@ -50,9 +27,13 @@ def main():
     error = validate_result(result)
     if error:
         print(f"FAIL: {error}")
+        print(f"Retrieved chunks: {result.get('retrieved_count', 0)}; generation attempts: {result.get('generation_attempts', 0)}")
+        if result.get("citation_error"):
+            print(f"Citation validation: {result['citation_error']}")
         return 1
     refs = reference_numbers(result["answer"])
     print(f"PASS: live Groq response; source numbers {sorted(refs)} present and in range.")
+    print(f"Generation attempts: {result.get('generation_attempts', 0)}")
     print("Manual review of factual accuracy and citation support is still required.")
     return 0
 

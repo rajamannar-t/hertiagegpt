@@ -138,6 +138,9 @@ Streamlit / CLI → RAGEngine → Retriever → numbered context
 
 - Cosine distance is lower-is-closer, not a confidence percentage. No calibrated
   relevance threshold is enforced; nearest chunks can be unrelated.
+- Citation numbers are checked against the retrieved sources. If a response lacks valid
+  citations, the engine retries once, then withholds the unsupported answer. A
+  model-declared insufficient-evidence response is shown separately.
 - Source citations identify evidence candidates, not independently verified facts.
 - Each question is retrieved independently; chat history is display-only.
 - Review original source licensing, duplicated attractions, current district names,

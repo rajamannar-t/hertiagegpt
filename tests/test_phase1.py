@@ -136,6 +136,45 @@ class RetrievalTests(unittest.TestCase):
         self.assertEqual(result["sources"][1]["source_number"], 2)
         self.assertIn("Second passage", llm.generate.call_args.args[0])
 
+    def test_missing_citation_retries_once_with_same_sources(self):
+        llm = Mock()
+        llm.generate.side_effect = ["Uncited response.", "Beach [SOURCE 2]"]
+        result = RAGEngine(self.retriever, llm).answer_question("beach")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["generation_attempts"], 2)
+        self.db.search.assert_called_once()
+        self.assertEqual(llm.generate.call_count, 2)
+        for call in llm.generate.call_args_list:
+            self.assertIn("Second passage", call.args[0])
+        self.assertIn("previous attempt", llm.generate.call_args.args[0])
+
+    def test_out_of_range_reference_retries_and_never_exposes_bad_answer(self):
+        llm = Mock()
+        llm.generate.side_effect = ["Wrong [SOURCE 8]", "Still uncited"]
+        result = RAGEngine(self.retriever, llm).answer_question("beach")
+        self.assertEqual(result["status"], "citation_error")
+        self.assertEqual(result["generation_attempts"], 2)
+        self.assertEqual(result["sources"], [])
+        self.assertNotIn("Still uncited", result["answer"])
+        self.assertIn("No numbered", result["citation_error"])
+        self.db.search.assert_called_once()
+
+    def test_insufficient_evidence_is_not_a_citation_failure(self):
+        llm = Mock()
+        llm.generate.return_value = "INSUFFICIENT_EVIDENCE"
+        result = RAGEngine(self.retriever, llm).answer_question("beach")
+        self.assertEqual(result["status"], "insufficient_evidence")
+        self.assertEqual(result["sources"], [])
+        llm.generate.assert_called_once()
+
+    def test_valid_plain_reference_succeeds_without_retry(self):
+        llm = Mock()
+        llm.generate.return_value = "Beach. Source\u202f2."
+        result = RAGEngine(self.retriever, llm).answer_question("beach")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["generation_attempts"], 1)
+        llm.generate.assert_called_once()
+
     def test_no_context_does_not_call_llm(self):
         self.db.search.return_value = {"ids": [[]], "documents": [[]],
                                        "metadatas": [[]], "distances": [[]]}
