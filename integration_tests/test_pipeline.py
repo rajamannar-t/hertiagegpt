@@ -31,6 +31,7 @@ from test.compare_retrieval import compare, load_questions
 from models.search_filters import SearchFilters
 from models.hybrid_retriever import HybridRetriever
 from models.conversation import contains_telugu
+from test.evaluate_corpus import evaluate_corpus
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTION = "Tell me about Borra Caves."
@@ -282,3 +283,24 @@ class TestPipeline(unittest.TestCase):
         self.assertEqual([r["max_completion_tokens"] for r in requests], [2048, 4096, 3072, 6144])
         self.assertTrue(all(r["reasoning_effort"] == "low" for r in requests))
         self.assertTrue(all("max_tokens" not in r for r in requests))
+
+
+    def test_phase35_corpus_retrieval_pilot(self):
+        report = evaluate_corpus(self.db, ("dense", "hybrid", "reranked"), 5)
+        for mode, result in report["modes"].items():
+            summary = result["summary"]
+            print(f"\nCORPUS PILOT {mode}: {summary}", flush=True)
+            self.assertEqual(summary["n"], 24)
+            self.assertEqual(summary["errors"], 0)
+            # A pilot regression floor, not a production quality guarantee.
+            self.assertGreaterEqual(summary["hit"], 0.75)
+
+    def test_phase35_new_record_provenance_from_real_index(self):
+        docs = HybridRetriever(self.db).retrieve("Ponduru Khadi GI application number", top_k=5)
+        target = next(d for d in docs if d["metadata"]["record_id"] == "AP-GI-1049")
+        self.assertEqual(target["metadata"]["source_date"], "2025-12-31")
+        self.assertIn("Controller General", target["metadata"]["source_publisher"])
+        self.assertEqual(target["metadata"]["source_locator"], "Andhra Pradesh section, application 1049")
+        source = Retriever.build_sources([target])[0]
+        self.assertEqual(source["source_number"], 1)
+        self.assertEqual(source["source_url"], target["metadata"]["source_url"])

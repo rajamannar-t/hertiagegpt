@@ -55,6 +55,14 @@ class Retriever:
         blocks = []
         for index, item in enumerate(documents, start=1):
             meta = item.get("metadata") or {}
+            provenance = "\n".join(
+                f"{label}: {meta[field]}" for field, label in (
+                    ("record_type", "Record type"), ("source_publisher", "Publisher"),
+                    ("source_locator", "Source locator"), ("source_date", "Source date"),
+                    ("last_verified", "Source reviewed"), ("district_as_reported", "Historical district as reported by source"),
+                    ("locality", "Locality"),
+                ) if meta.get(field)
+            )
             blocks.append(
                 f"""Source {index}
 Title: {meta.get('title') or 'Unknown'}
@@ -64,6 +72,7 @@ Source file: {meta.get('source_file') or meta.get('source') or 'Unknown'}
 Source URL: {meta.get('source_url') or meta.get('url') or 'Not provided'}
 Chunk ID: {item.get('id') or meta.get('chunk_id') or 'Unknown'}
 Page: {meta.get('page_number', 'Not applicable')}
+{provenance}
 Content:
 {item.get('text', '')}
 """
@@ -96,6 +105,11 @@ Content:
                 "latitude": meta.get("latitude"),
                 "longitude": meta.get("longitude"),
                 "excerpt": item.get("text", ""),
+                **{field: meta[field] for field in (
+                    "record_type", "source_publisher", "source_locator", "source_date",
+                    "last_verified", "reuse_note", "district_as_reported", "locality",
+                    "district_verified_source_url",
+                ) if meta.get(field)},
             })
         return sources
 

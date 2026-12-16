@@ -5,7 +5,7 @@ Pradesh heritage and tourism, built by Raja Mannar (B.Tech, Artificial Intellige
 
 The chat uses SentenceTransformers embeddings, ChromaDB, and a Groq-hosted
 language model. Answers include numbered references to the exact retrieved chunks.
-The repository currently ships 108 AP tourism records and a text reference file.
+The repository ships 108 original AP tourism records, 88 additional curated evidence records and a text reference file.
 
 ## Setup
 
@@ -298,3 +298,31 @@ or factual-entailment validator. Review Telugu terminology, follow-up resolution
 individual claims and citation support, itinerary logistics, and dataset map
 coordinates manually before merging. The existing retrieval benchmark remains
 unchanged and measures retrieval only, not these new user-facing capabilities.
+
+
+## Phase 3.5 — AP-Heritage Corpus pilot
+
+The first curated expansion adds 44 selected monument records, 20 dated GI
+registration records, 18 cultural/literary/festival/food records and six
+history records, each with source publisher, URL, locator, date where known,
+verification date and original factual summary. Historical districts and
+current administrative names are separated; unverified current districts and
+coordinates remain blank. Some entities overlap the legacy tourism dataset
+with distinct source evidence. See [corpus card and source register](docs/ap_heritage_corpus_v1.md)
+for methodology, attribution, rights limitations, and collection scope.
+
+```bash
+python -m preprocessing.validate_corpus
+python -m preprocessing.ingest_knowledge_base
+python -m test.evaluate_corpus --modes dense hybrid reranked --k 5
+streamlit run app.py
+```
+
+Reuse the current collection and Groq key: the normal idempotent ingestion
+updates existing source metadata and adds the curated files without deleting the
+old dataset. The new benchmark contains 24 source-labelled English pilot
+questions with manually reviewable expected facts. It is deliberately separate
+from the original Phase 2 benchmark. Retrieval scores do not establish factual
+answer accuracy or independently benchmark generalization. Use the corpus
+validator and source-review workflow for future batches; do not scrape or
+redistribute restricted publisher material.

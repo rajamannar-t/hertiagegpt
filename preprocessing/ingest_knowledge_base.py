@@ -115,7 +115,9 @@ def metadata_for(source, title, item, chunk_index, chunk_text, record_id=None):
         "source_url": source_url,
         "title": clean(title) or Path(source).stem,
         "category": categories,
-        "district": scalar(item.get("district")) or scalar(item.get("town")),
+        # Curated records distinguish historical district labels from verified
+        # current districts. Never infer a district from a locality in this corpus.
+        "district": scalar(item.get("district")) or ("" if item.get("record_type") else scalar(item.get("town"))),
         "town": scalar(item.get("town")),
         "city": scalar(city.get("name")),
         "record_id": str(record_id if record_id is not None else item.get("id", "")),
@@ -124,6 +126,11 @@ def metadata_for(source, title, item, chunk_index, chunk_text, record_id=None):
         "latitude": scalar(item.get("latitude")),
         "longitude": scalar(item.get("longitude")),
         "content_hash": hashlib.sha256(chunk_text.encode("utf-8")).hexdigest(),
+        **{field: scalar(item.get(field)) for field in (
+            "record_type", "source_publisher", "source_locator", "source_date",
+            "last_verified", "reuse_note", "district_as_reported", "locality",
+            "district_verified_source_url",
+        ) if scalar(item.get(field))},
     }
 
 def make_id(source, record_key, index):
@@ -276,6 +283,14 @@ def main():
                  and not p.name.startswith("~$") and not p.stem.endswith("_chunks"))
     if not files:
         log.error("No supported source files found in %s",DATA_DIR); return 2
+    from preprocessing.validate_corpus import CORPUS_FILES, audit
+    curated = [name for name in CORPUS_FILES if (DATA_DIR / name).exists()]
+    if curated:
+        report = audit(DATA_DIR, curated)
+        if report["errors"]:
+            for error in report["errors"]:
+                log.error("Curated corpus audit: %s", error)
+            return 1
     db=VectorDatabase()
     manifest=load_manifest()
     manifest["collection"] = Config.COLLECTION_NAME
