@@ -436,6 +436,8 @@ def show_sources(sources):
                 details.append(f"Locality: {source['locality']}")
             if source.get("district_as_reported"):
                 details.append(f"Historical district (as reported): {source['district_as_reported']}")
+            if source.get("history_period"):
+                details.append(f"Historical period: {source['history_period']}")
             if source.get("source_publisher"):
                 details.append(f"Publisher: {source['source_publisher']}")
             if source.get("source_date"):

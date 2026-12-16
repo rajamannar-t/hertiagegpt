@@ -16,3 +16,4 @@ preprocessing/chunks/
 test/phase2_results_*.json
 test/answer_review_*.json
 test/phase35_results_*.json
+test/phase36_results_*.json

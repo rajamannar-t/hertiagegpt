@@ -1,4 +1,4 @@
-"""Audit the Phase 3.5 curated corpus; no API keys, models, or database required."""
+"""Audit the curated heritage corpus; no API keys, models, or database required."""
 import json
 import math
 import re
@@ -10,10 +10,13 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS_FILES = (
     "ap_monuments.json", "ap_gi_products.json", "ap_culture.json", "ap_history.json",
+    "ap_history_expansion.json",
 )
 REQUIRED = ("id", "name", "record_type", "category", "text", "source_publisher",
             "source_url", "source_locator", "last_verified", "reuse_note")
 KINDS = {"monument", "gi_product", "culture", "person", "history"}
+HISTORY_PERIODS = {"Ancient and early medieval", "Medieval", "Early modern and colonial",
+                   "Freedom movement and state formation", "Modern", "Archaeological evidence"}
 
 
 def _date(value, *, month_allowed=False):
@@ -53,6 +56,12 @@ def audit(directory=ROOT / "datasets", files=CORPUS_FILES):
             seen.add(rid)
             if record["record_type"] not in KINDS:
                 errors.append(f"{label}: invalid record_type")
+            if filename == "ap_history_expansion.json":
+                if (record["record_type"] != "history" or record["category"] != "History"
+                        or not isinstance(record.get("history_period"), str)
+                        or record["history_period"] not in HISTORY_PERIODS
+                        or not rid.startswith("AP-HIST36-")):
+                    errors.append(f"{label}: invalid historical collection identity or period")
             try:
                 url = urlsplit(record["source_url"])
                 if url.scheme != "https" or not url.hostname or url.username or url.password:

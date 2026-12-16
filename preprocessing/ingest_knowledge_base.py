@@ -129,7 +129,7 @@ def metadata_for(source, title, item, chunk_index, chunk_text, record_id=None):
         **{field: scalar(item.get(field)) for field in (
             "record_type", "source_publisher", "source_locator", "source_date",
             "last_verified", "reuse_note", "district_as_reported", "locality",
-            "district_verified_source_url",
+            "district_verified_source_url", "history_period",
         ) if scalar(item.get(field))},
     }
 
