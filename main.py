@@ -87,19 +87,18 @@ def main():
                 for source in result["sources"]:
 
                     print(
-                        f"• {source['title']} "
-                        f"({source['district']})"
+                        f"[SOURCE {source['source_number']}] {source['title']} "
+                        f"({source['district']}) — {source['source_file']} / {source['chunk_id']}"
                     )
 
             print("\n" + "=" * 70)
 
         except Exception as e:
 
-            logging.exception(e)
+            logging.error("Query failed: %s", type(e).__name__)
 
             print("\nSomething went wrong!")
 
-            print(e)
 
 
 if __name__ == "__main__":

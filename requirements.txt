@@ -1,0 +1,10 @@
+# Python 3.11 recommended; compatible version ranges (not a lockfile).
+streamlit>=1.40,<2
+chromadb>=1.1,<2
+sentence-transformers>=3.3,<6
+openai>=1.58,<3
+python-dotenv>=1.0,<2
+pypdf>=5,<7
+python-docx>=1.1,<2
+reportlab>=4,<5
+colorama>=0.4.6,<1

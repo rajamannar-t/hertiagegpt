@@ -317,8 +317,8 @@ def load_rag():
 try:
     rag = load_rag()
 except Exception as e:
-    st.error("HeritageGPT could not start.")
-    st.exception(e)
+    logging.error("HeritageGPT startup failed: %s", type(e).__name__)
+    st.error("HeritageGPT could not start. Check your .env and vector database setup in the README.")
     st.stop()
 
 
@@ -422,7 +422,7 @@ def show_sources(sources):
             category = source.get("category")
             url = source.get("source_url") or source.get("url")
 
-            st.markdown(f"**{title}**")
+            st.text(f"[SOURCE {source.get('source_number', index + 1)}] {title}")
 
             details = []
             if district:
@@ -430,11 +430,19 @@ def show_sources(sources):
             if category:
                 details.append(f"Category: {category}")
 
+            if source.get("source_file"):
+                details.append(f"File: {source['source_file']}")
+            if source.get("page_number") is not None:
+                details.append(f"Page: {source['page_number']}")
+            if source.get("chunk_id"):
+                details.append(f"Chunk: {source['chunk_id']}")
             if details:
                 st.caption(" · ".join(details))
+            if source.get("excerpt"):
+                st.text(source["excerpt"])
 
             if isinstance(url, str) and url.startswith(("https://", "http://")):
-                st.markdown(f"[View reference ↗]({url})")
+                st.link_button("View reference", url)
 
             if index < len(sources) - 1:
                 st.divider()
@@ -492,12 +500,11 @@ if question:
                 sources = result.get("sources", []) or []
 
             except Exception:
-                logging.exception("HeritageGPT query failed")
+                logging.error("HeritageGPT query failed", exc_info=False)
                 answer = (
                     "I couldn't process your question just now. "
                     "Please try again."
                 )
-                st.error("Please check the VS Code terminal for details.")
 
         st.markdown(answer)
         show_sources(sources)

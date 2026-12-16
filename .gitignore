@@ -6,3 +6,10 @@ __pycache__/
 .vscode/
 logs/
 vector_db/
+
+.streamlit/secrets.toml
+.pytest_cache/
+test/evaluation_results_*.csv
+preprocessing/logs/
+preprocessing/cleaned_data/
+preprocessing/chunks/
