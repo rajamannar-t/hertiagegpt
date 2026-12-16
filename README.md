@@ -403,3 +403,66 @@ See [Phase 4 API contract and verification](docs/phase4_backend.md).
 These development services bind to loopback by default; do not expose them
 to the internet until authentication, authorization and deployment hardening
 are implemented.
+
+## Phase 4.3 — React frontend (v1.4.1)
+
+A plain JavaScript React application in `frontend/` connects to the existing
+Spring Boot endpoints, not directly to FastAPI or Groq. It offers English and
+Telugu chat, source citations and expandable supporting excerpts, optional
+district/category filters, itinerary mode, and browser-local conversation
+history. The existing Streamlit application is still available.
+
+### Development — three terminals (Windows PowerShell)
+
+Prerequisites: Node.js 22.12+ (or Node 24), Java 21, Maven, the existing Python
+environment, a configured Groq key and the current indexed knowledge base.
+From the repository root in terminal 1:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn rag_api.main:app --host 127.0.0.1 --port 8001
+```
+
+From the repository root in terminal 2:
+
+```powershell
+cd backend
+mvn spring-boot:run
+```
+
+From the repository root in terminal 3:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173. Check that the connection indicator says
+**AI service ready**, then submit English and Telugu questions. Vite proxies
+relative `/api` requests to the Java server on port 8080. Neither a frontend API
+key nor permissive CORS is required.
+
+### Optional — package React inside Spring Boot
+
+Build React first, then package Java from the repository root:
+
+```powershell
+cd frontend
+npm ci
+npm run build
+cd ..
+mvn -f backend/pom.xml clean package
+java -jar backend/target/heritagegpt-backend-1.4.0.jar
+```
+
+Stop any previous Spring Boot process before starting the jar. Keep FastAPI
+running. Open http://127.0.0.1:8080. The Java-only build and Swagger continue to
+work even without the frontend build. Use `clean` when rebuilding to avoid
+including outdated static assets.
+
+For verification, `npm test` and `npm run build` in `frontend/` check the client.
+GitHub Actions runs browser tests through the real Spring Boot → FastAPI
+fixture connection, in both Vite development and packaged static modes.
+A live Groq test and human citation review remain necessary before merging.
+See [frontend contract and testing](docs/phase4_frontend.md).
