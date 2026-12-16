@@ -97,6 +97,28 @@ CSV results are written to `test/`. Retrieval metrics do not measure factual
 answer accuracy or citation entailment. Review those manually before making
 accuracy claims.
 
+### Phase 1 integration and merge gate
+
+Install all dependencies, then execute the real integration checks (initial model
+download requires internet):
+
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s integration_tests -v
+python -m preprocessing.ingest_knowledge_base
+python -m integration_tests.live_groq
+```
+
+The dependency-backed suite uses a temporary Chroma database, the actual MiniLM
+model, the repository datasets, and the real Streamlit and OpenAI SDK packages.
+Only the Groq HTTP response is stubbed in that suite. GitHub Actions runs the
+suite without needing credentials. The last command is a separate opt-in live
+Groq check; it requires a valid local `.env` and an indexed collection. Never
+commit your API key. Treat missing dependencies, model downloads, failing
+checks, or an unexecuted live check as blockers to merging Phase 1. Review
+answer correctness and citation support manually; the smoke test only validates
+presence and range of source numbers, not entailment.
+
 ## Architecture
 
 ```text

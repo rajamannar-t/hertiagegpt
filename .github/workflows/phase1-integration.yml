@@ -1,0 +1,37 @@
+name: Phase 1 integration
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [phase-1-stabilization, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU PyTorch
+        run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<3"
+      - name: Install project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Syntax checks
+        run: python -m compileall -q app.py main.py config.py models components pages preprocessing test tests integration_tests styles
+      - name: Unit and file-format tests
+        run: python -m unittest discover -s tests -v
+      - name: Real database, embeddings, retrieval and Streamlit
+        run: python -m unittest discover -s integration_tests -v

@@ -11,7 +11,10 @@ class GenerationError(RuntimeError):
 
 
 class LLM:
-    def __init__(self):
+    def __init__(self, client=None):
+        if client is not None:
+            self.client = client
+            return
         if not Config.GROQ_API_KEY:
             raise RuntimeError("GROQ_API_KEY is missing. Add it to your .env file.")
         from openai import OpenAI
