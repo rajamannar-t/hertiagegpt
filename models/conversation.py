@@ -75,21 +75,21 @@ def needs_resolution(question, history, preference="auto"):
     return bool(history or contains_telugu(question) or preference == "telugu")
 
 
-def resolve_query(llm, question, history):
+def resolve_query(llm, question, history, *, retry=False):
     payload = json.dumps({
         "current_question": question,
         "recent_searches": bounded_history(history),
     }, ensure_ascii=False)
-    raw = llm.resolve_search_query(QUERY_SYSTEM, payload)
+    raw = llm.resolve_search_query(QUERY_SYSTEM, payload, retry=retry)
     try:
         parsed = json.loads(raw)
         query = parsed["query"]
     except (TypeError, ValueError, KeyError) as exc:
-        raise GenerationError("Invalid standalone query response") from exc
+        raise GenerationError("Invalid standalone query response", code="invalid_search_query") from exc
     if (not isinstance(parsed, dict) or set(parsed) != {"query"}
             or not isinstance(query, str) or not 1 <= len(query.strip()) <= MAX_QUERY_CHARS
             or not re.search(r"[A-Za-z]", query) or contains_telugu(query)
             or any(ord(char) < 32 for char in query)
             or reference_numbers(query)):
-        raise GenerationError("Unusable standalone query")
+        raise GenerationError("Unusable standalone query", code="invalid_search_query")
     return query.strip()

@@ -130,12 +130,13 @@ class TestPipeline(unittest.TestCase):
             requests.append(json.loads(request.content))
             if status != 200:
                 return httpx.Response(status, json={"error": {"message": "test failure"}})
+            response = next(responses) if responses is not None else "Sample grounded response. [SOURCE 1]"
+            finish, content = response if isinstance(response, tuple) else ("stop", response)
             return httpx.Response(200, json={
                 "id": "test-completion", "object": "chat.completion",
                 "created": 0, "model": Config.MODEL_NAME,
-                "choices": [{"index": 0, "finish_reason": "stop",
-                             "message": {"role": "assistant",
-                                         "content": next(responses) if responses is not None else "Sample grounded response. [SOURCE 1]"}}],
+                "choices": [{"index": 0, "finish_reason": finish,
+                             "message": {"role": "assistant", "content": content}}],
             })
 
         client = OpenAI(api_key="integration-test-only", max_retries=0,
@@ -260,3 +261,24 @@ class TestPipeline(unittest.TestCase):
             reset.click().run()
             self.assertFalse(app.exception)
             self.assertEqual(app.session_state["messages"], [])
+
+
+    def test_phase3_telugu_completion_recovery_with_real_sdk(self):
+        llm, requests = self.make_llm(responses=[
+            ('length', None),
+            '{"query": "Tell me about Borra Caves."}',
+            ('length', None),
+            "బొర్రా గుహలు [SOURCE 1]",
+        ])
+        with patch.object(Config, "MODEL_NAME", "openai/gpt-oss-120b"), \
+             patch.object(Config, "MAX_TOKENS", 3072), \
+             patch.object(Config, "RETRY_MAX_TOKENS", 6144), \
+             patch.object(Config, "QUERY_MAX_TOKENS", 2048):
+            result = RAGEngine(HybridRetriever(self.db), llm).answer_question("బొర్రా గుహల గురించి చెప్పండి")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["query_resolution_attempts"], 2)
+        self.assertEqual(result["generation_attempts"], 2)
+        self.assertTrue(result["map_markers"])
+        self.assertEqual([r["max_completion_tokens"] for r in requests], [2048, 4096, 3072, 6144])
+        self.assertTrue(all(r["reasoning_effort"] == "low" for r in requests))
+        self.assertTrue(all("max_tokens" not in r for r in requests))

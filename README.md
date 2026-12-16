@@ -268,8 +268,30 @@ explicit live scripts use your local key and indexed dataset and may consume API
 quota. Phase 3 requires one additional Groq request for Telugu-script input,
 explicit Telugu mode or a question with recent history. Translation/rewrite
 errors are shown explicitly instead of silently retrieving an unresolved query.
-There are at most two answer-generation attempts, separately counted from the
-rewrite. Extra model calls mean possible additional latency.
+For an empty or token-limited rewrite/answer, there is at most one application
+retry per stage with a larger completion budget. Answer retries for citation or
+language checks share the same two-attempt limit. SDK transport retries are
+separate. Extra model calls mean possible additional latency and token usage.
+
+#### Telugu completion troubleshooting
+
+A reasoning model may consume its completion budget before generating visible
+text. The default query, answer and answer-retry token budgets are 2048, 3072 and
+6144 respectively, configurable in your existing local `.env` using
+`GROQ_QUERY_COMPLETION_TOKENS`, `GROQ_MAX_COMPLETION_TOKENS` and
+`GROQ_RETRY_COMPLETION_TOKENS`. GPT-OSS 20B and 120B use low reasoning effort for
+query resolution, Telugu answers and answer retries. Other models do not receive
+this model-specific parameter. Higher token budgets allow more output but can
+increase API consumption; lower reasoning effort can affect answer quality.
+
+A response with finish reason `length` is withheld, even if it contains a
+citation, and an empty answer is retried once. Diagnostics report the stage,
+finish reason, completion token count and budget, without exposing prompts,
+provider error bodies, API keys or model reasoning. To test only Telugu:
+
+```bash
+python -m integration_tests.live_phase3 --telugu-only
+```
 
 Phase 3 is not a verified trip optimizer, native multilingual embedding benchmark,
 or factual-entailment validator. Review Telugu terminology, follow-up resolution,

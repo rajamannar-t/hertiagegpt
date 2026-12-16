@@ -67,12 +67,17 @@ class RAGEngine:
         history = bounded_history(history)
         query = question
         if needs_resolution(question, history, language):
-            result["query_resolution_attempts"] = 1
-            try:
-                query = resolve_query(self.llm, question, history)
-            except GenerationError:
-                # Do not quietly retrieve with an unresolved Telugu/pronoun query.
-                return failure("query_resolution_error")
+            for attempt in (1, 2):
+                result["query_resolution_attempts"] = attempt
+                try:
+                    query = resolve_query(self.llm, question, history, retry=(attempt == 2))
+                    break
+                except GenerationError as exc:
+                    if exc.retryable and attempt == 1:
+                        continue
+                    # Do not quietly retrieve with an unresolved Telugu/pronoun query.
+                    result["query_resolution_error"] = exc.code
+                    return failure("query_resolution_error")
 
         itinerary = bool(itinerary or wants_itinerary(query))
         result.update(retrieval_query=query, itinerary=itinerary)
@@ -98,10 +103,14 @@ class RAGEngine:
                 context, question, retry=(attempt == 2), retrieval_query=query,
                 language=selected_language, itinerary=itinerary)
             try:
-                answer = self.llm.generate(prompt).strip()
+                answer = self.llm.generate(
+                    prompt, retry=(attempt == 2), language=selected_language).strip()
                 if not answer:
-                    raise GenerationError("Empty answer")
-            except GenerationError:
+                    raise GenerationError("Empty answer", code="empty_completion", retryable=True)
+            except GenerationError as exc:
+                if exc.retryable and attempt == 1:
+                    continue
+                result["generation_error"] = exc.code
                 return failure("llm_error")
             if answer == PromptBuilder.INSUFFICIENT_EVIDENCE:
                 return failure("insufficient_evidence")

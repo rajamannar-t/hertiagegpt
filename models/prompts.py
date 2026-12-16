@@ -27,7 +27,7 @@ class PromptBuilder:
         )
         if retry:
             instructions = (
-                "The previous attempt did not provide valid source references or the requested language. "
+                "The previous attempt was incomplete, lacked valid source references, or did not use the requested language. "
                 "Regenerate from the supplied context, using "
                 + ("concise day headings and cited stops" if itinerary else "2 to 5 short bullets")
                 + ", each factual item ending in a valid [SOURCE n] citation. Do not invent references "
