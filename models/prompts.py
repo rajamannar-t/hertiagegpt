@@ -18,7 +18,8 @@ class PromptBuilder:
     )
 
     @classmethod
-    def build_prompt(cls, context, question, retry=False):
+    def build_prompt(cls, context, question, retry=False, *, retrieval_query=None,
+                     language="english", itinerary=False):
         instructions = (
             "Answer with relevant numbered source references. Cite the exact source "
             "label in each factual bullet, paragraph, or table row. If evidence is "
@@ -26,12 +27,31 @@ class PromptBuilder:
         )
         if retry:
             instructions = (
-                "The previous attempt did not provide valid source references. "
-                "Regenerate from the supplied context, using 2 to 5 short bullets, "
-                "each ending in a valid [SOURCE n] citation. Do not invent references "
+                "The previous attempt was incomplete, lacked valid source references, or did not use the requested language. "
+                "Regenerate from the supplied context, using "
+                + ("concise day headings and cited stops" if itinerary else "2 to 5 short bullets")
+                + ", each factual item ending in a valid [SOURCE n] citation. Do not invent references "
                 "or use bare links. If evidence is insufficient, reply exactly INSUFFICIENT_EVIDENCE."
             )
+        instructions += (
+            " Write the answer in Telugu, preserving exact English citation labels [SOURCE n]."
+            if language == "telugu" else " Write the answer in English."
+        )
+        if itinerary:
+            instructions += (
+                " Create a suggested day-by-day itinerary for the requested duration, "
+                "using only relevant places supported by the context. Cite every proposed stop. "
+                "Group places by recorded location where practical; do not add unsupported stops "
+                "to fill the schedule. Clearly state when there is not enough evidence for a day. "
+                "This is a suggested outline, not verified routing. Do not invent opening hours, "
+                "prices, availability, distances, journey times or transport connections. "
+                "Tell the user to verify travel logistics before visiting."
+            )
+        query_context = (
+            f"Interpreted search question (intent only, not evidence): {retrieval_query}\n"
+            if retrieval_query and retrieval_query != question else ""
+        )
         return (
             f"==== SOURCE CONTEXT ====\n{context}\n==== END SOURCE CONTEXT ====\n\n"
-            f"Question: {question}\n\nResponse requirements: {instructions}"
+            f"Question: {question}\n{query_context}\nResponse requirements: {instructions}"
         )

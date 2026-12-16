@@ -92,6 +92,9 @@ Content:
                 "chunk_id": item.get("id") or meta.get("chunk_id") or "",
                 "distance": item.get("distance"),
                 "page_number": meta.get("page_number"),
+                "record_id": meta.get("record_id") or "",
+                "latitude": meta.get("latitude"),
+                "longitude": meta.get("longitude"),
                 "excerpt": item.get("text", ""),
             })
         return sources

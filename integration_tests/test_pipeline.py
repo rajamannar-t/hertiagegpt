@@ -30,6 +30,7 @@ from test.evaluate import TEST_FILE, evaluate
 from test.compare_retrieval import compare, load_questions
 from models.search_filters import SearchFilters
 from models.hybrid_retriever import HybridRetriever
+from models.conversation import contains_telugu
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTION = "Tell me about Borra Caves."
@@ -121,19 +122,21 @@ class TestPipeline(unittest.TestCase):
             self.assertEqual(results[mode]["all_answerable"]["n"], 31)
         self.assertIn("holdout", results["calibration"])
 
-    def make_llm(self, status=200):
+    def make_llm(self, status=200, responses=None):
         requests = []
+        responses = iter(responses) if responses is not None else None
 
         def handle(request):
             requests.append(json.loads(request.content))
             if status != 200:
                 return httpx.Response(status, json={"error": {"message": "test failure"}})
+            response = next(responses) if responses is not None else "Sample grounded response. [SOURCE 1]"
+            finish, content = response if isinstance(response, tuple) else ("stop", response)
             return httpx.Response(200, json={
                 "id": "test-completion", "object": "chat.completion",
                 "created": 0, "model": Config.MODEL_NAME,
-                "choices": [{"index": 0, "finish_reason": "stop",
-                             "message": {"role": "assistant",
-                                         "content": "Sample grounded response. [SOURCE 1]"}}],
+                "choices": [{"index": 0, "finish_reason": finish,
+                             "message": {"role": "assistant", "content": content}}],
             })
 
         client = OpenAI(api_key="integration-test-only", max_retries=0,
@@ -182,3 +185,100 @@ class TestPipeline(unittest.TestCase):
             reset.click().run()
             self.assertFalse(app.exception)
             self.assertEqual(app.session_state["messages"], [])
+
+
+    def test_phase3_telugu_translation_and_real_retrieval(self):
+        llm, requests = self.make_llm(responses=[
+            '{"query": "Tell me about Borra Caves."}',
+            "బొర్రా గుహలు [SOURCE 1]",
+        ])
+        engine = RAGEngine(HybridRetriever(self.db), llm)
+        result = engine.answer_question("బొర్రా గుహల గురించి చెప్పండి")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["answer_language"], "telugu")
+        self.assertTrue(contains_telugu(result["answer"]))
+        self.assertTrue(any("borra" in source["title"].casefold() for source in result["sources"]))
+        self.assertEqual(len(requests), 2)
+        self.assertIn("standalone English search query", requests[0]["messages"][0]["content"])
+        self.assertIn("Write the answer in Telugu", requests[1]["messages"][1]["content"])
+        self.assertTrue(result["map_markers"])
+        self.assertEqual(result["map_markers"][0]["source_numbers"], [1])
+
+    def test_phase3_itinerary_real_filtered_retrieval(self):
+        llm, requests = self.make_llm(responses=[
+            "Day 1: Suggested place [SOURCE 1]. Day 2: Suggested place [SOURCE 2].",
+        ])
+        engine = RAGEngine(HybridRetriever(self.db), llm)
+        result = engine.answer_question("Plan a two-day trip in Visakhapatnam",
+                                        filters=SearchFilters("Visakhapatnam"))
+        self.assertEqual(result["status"], "success")
+        self.assertTrue(result["itinerary"])
+        self.assertGreater(len({source["record_id"] for source in result["sources"]}), 1)
+        self.assertTrue(all(source["district"] == "Visakhapatnam" for source in result["sources"]))
+        self.assertTrue(result["map_markers"])
+        self.assertIn("day-by-day itinerary", requests[0]["messages"][1]["content"])
+
+    def test_phase3_streamlit_followup_memory_opt_out_and_reset(self):
+        llm, requests = self.make_llm(responses=[
+            "Borra Caves [SOURCE 1]",
+            '{"query": "Borra Caves geological formation"}',
+            "Cave formation [SOURCE 1]",
+            "Bheemili Beach [SOURCE 1]",
+            "Amaravati [SOURCE 1]",
+        ])
+        engine = RAGEngine(HybridRetriever(self.db), llm)
+        st.cache_resource.clear()
+        self.addCleanup(st.cache_resource.clear)
+        with patch("models.rag_engine.RAGEngine", return_value=engine):
+            app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+            self.assertFalse(app.exception)
+            app.chat_input[0].set_value(QUESTION).run()
+            self.assertFalse(app.exception)
+            self.assertTrue(app.session_state["messages"][-1]["map_markers"])
+            app.chat_input[0].set_value("How did they form?").run()
+            self.assertFalse(app.exception)
+            messages = app.session_state["messages"]
+            self.assertEqual(len(messages), 4)
+            self.assertEqual(messages[-1]["retrieval_query"], "Borra Caves geological formation")
+            self.assertEqual(messages[-1]["query_resolution_attempts"], 1)
+            payload = json.loads(requests[1]["messages"][1]["content"])
+            self.assertEqual(payload["recent_searches"][0]["query"], QUESTION)
+            self.assertNotIn("[SOURCE 1]", str(payload))
+            self.assertEqual(len(requests), 3)
+            memory = next(c for c in app.checkbox if "Remember recent" in c.label)
+            memory.set_value(False).run()
+            app.chat_input[0].set_value("Tell me about Bheemili Beach.").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(len(requests), 4)
+            self.assertEqual(app.session_state["messages"][-1]["query_resolution_attempts"], 0)
+            # A separate session reuses the cached engine but has no previous search.
+            other = AppTest.from_file(str(ROOT / "app.py"), default_timeout=90).run()
+            other.chat_input[0].set_value("Tell me about Amaravati.").run()
+            self.assertFalse(other.exception)
+            self.assertEqual(len(other.session_state["messages"]), 2)
+            self.assertEqual(len(requests), 5)
+            reset = next(button for button in app.button if "Start a new conversation" in button.label)
+            reset.click().run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.session_state["messages"], [])
+
+
+    def test_phase3_telugu_completion_recovery_with_real_sdk(self):
+        llm, requests = self.make_llm(responses=[
+            ('length', None),
+            '{"query": "Tell me about Borra Caves."}',
+            ('length', None),
+            "బొర్రా గుహలు [SOURCE 1]",
+        ])
+        with patch.object(Config, "MODEL_NAME", "openai/gpt-oss-120b"), \
+             patch.object(Config, "MAX_TOKENS", 3072), \
+             patch.object(Config, "RETRY_MAX_TOKENS", 6144), \
+             patch.object(Config, "QUERY_MAX_TOKENS", 2048):
+            result = RAGEngine(HybridRetriever(self.db), llm).answer_question("బొర్రా గుహల గురించి చెప్పండి")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["query_resolution_attempts"], 2)
+        self.assertEqual(result["generation_attempts"], 2)
+        self.assertTrue(result["map_markers"])
+        self.assertEqual([r["max_completion_tokens"] for r in requests], [2048, 4096, 3072, 6144])
+        self.assertTrue(all(r["reasoning_effort"] == "low" for r in requests))
+        self.assertTrue(all("max_tokens" not in r for r in requests))

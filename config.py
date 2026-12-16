@@ -46,7 +46,11 @@ class Config:
 
     TEMPERATURE = 0.2
 
-    MAX_TOKENS = 1024
+    # Completion budget includes reasoning tokens for reasoning models.
+    # Keep these configurable without editing tracked project files.
+    MAX_TOKENS = int(os.getenv("GROQ_MAX_COMPLETION_TOKENS", "3072"))
+    RETRY_MAX_TOKENS = int(os.getenv("GROQ_RETRY_COMPLETION_TOKENS", "6144"))
+    QUERY_MAX_TOKENS = int(os.getenv("GROQ_QUERY_COMPLETION_TOKENS", "2048"))
 
     # =================================================
     # Embedding Model
@@ -124,4 +128,4 @@ class Config:
 
     APP_NAME = "HeritageGPT"
 
-    VERSION = "1.2.0"
+    VERSION = "1.3.1"
