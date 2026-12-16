@@ -432,6 +432,18 @@ def show_sources(sources):
                 details.append(f"District: {district}")
             if category:
                 details.append(f"Category: {category}")
+            if source.get("locality"):
+                details.append(f"Locality: {source['locality']}")
+            if source.get("district_as_reported"):
+                details.append(f"Historical district (as reported): {source['district_as_reported']}")
+            if source.get("source_publisher"):
+                details.append(f"Publisher: {source['source_publisher']}")
+            if source.get("source_date"):
+                details.append(f"Source date: {source['source_date']}")
+            if source.get("source_locator"):
+                details.append(f"Reference: {source['source_locator']}")
+            if source.get("last_verified"):
+                details.append(f"Reviewed: {source['last_verified']}")
 
             if source.get("source_file"):
                 details.append(f"File: {source['source_file']}")

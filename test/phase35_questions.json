@@ -1,0 +1,314 @@
+[
+  {
+    "question": "What kind of burial monument is recorded at Kalyandurg?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-006"
+      }
+    ],
+    "expected_facts": "A large dolmen on rocky ground."
+  },
+  {
+    "question": "What archaeological evidence is listed at the megalithic site in Pandur?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-032"
+      }
+    ],
+    "expected_facts": "Cairns surrounded by stone circles."
+  },
+  {
+    "question": "Which protected temple at Chejerla has five inscribed slabs?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-050"
+      }
+    ],
+    "expected_facts": "Kapoteswara temple."
+  },
+  {
+    "question": "What historical script is reported at the Buddhist site at Manchikallu?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-055"
+      }
+    ],
+    "expected_facts": "Brahmi."
+  },
+  {
+    "question": "What is the inscription associated with Jonnagiri's granite hill?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-099"
+      }
+    ],
+    "expected_facts": "Ashokan inscription."
+  },
+  {
+    "question": "How many rock-cut shrines are listed at Bhairavakonda at Kottapalli?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-108"
+      }
+    ],
+    "expected_facts": "Eight."
+  },
+  {
+    "question": "Which protected cemetery is recorded in Masulipatnam?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-090"
+      }
+    ],
+    "expected_facts": "Dutch cemetery."
+  },
+  {
+    "question": "What remains are documented at the Buddhist complex on Pandavulakonda at Kapavaram?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_monuments.json",
+        "record_id": "AP-ASI-2022-042"
+      }
+    ],
+    "expected_facts": "Caves, cisterns, stupas, worship halls and monastery remains."
+  },
+  {
+    "question": "In the December 2025 register, what is the GI application number for Ponduru Khadi?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_gi_products.json",
+        "record_id": "AP-GI-1049"
+      }
+    ],
+    "expected_facts": "1049."
+  },
+  {
+    "question": "When was the Atreyapuram Pootarekulu GI application filed?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_gi_products.json",
+        "record_id": "AP-GI-804"
+      }
+    ],
+    "expected_facts": "13 December 2021; filing date, not registration date."
+  },
+  {
+    "question": "What category of goods is Guntur Sannam Chilli in the GI register?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_gi_products.json",
+        "record_id": "AP-GI-143"
+      }
+    ],
+    "expected_facts": "Agricultural."
+  },
+  {
+    "question": "Which GI application is associated with Udayagiri's wooden cutlery?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_gi_products.json",
+        "record_id": "AP-GI-522"
+      }
+    ],
+    "expected_facts": "522."
+  },
+  {
+    "question": "What is the application filing date of Machilipatnam Kalamkari in the dated GI register?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_gi_products.json",
+        "record_id": "AP-GI-90"
+      }
+    ],
+    "expected_facts": "16 April 2007."
+  },
+  {
+    "question": "Which registered GI product uses application number 203 in Andhra Pradesh?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_gi_products.json",
+        "record_id": "AP-GI-203"
+      }
+    ],
+    "expected_facts": "Bobbili Veena."
+  },
+  {
+    "question": "What is the Andhra leather shadow puppet theatre practiced at Nimmalakunta called?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_culture.json",
+        "record_id": "AP-CULT-THOLU"
+      }
+    ],
+    "expected_facts": "Tholu Bommalata."
+  },
+  {
+    "question": "Which wind and percussion instruments accompany Dhimsa dancers in Araku?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_culture.json",
+        "record_id": "AP-CULT-DHIMSA"
+      }
+    ],
+    "expected_facts": "Mori, Thudum and Dappu."
+  },
+  {
+    "question": "What does the CCRT account say about Siddhendra Yogi's association with Kuchipudi?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_culture.json",
+        "record_id": "AP-CULT-KUCHIPUDI"
+      }
+    ],
+    "expected_facts": "Its seventeenth-century development."
+  },
+  {
+    "question": "What art form is Pagati Veshalu, according to SCZCC?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_culture.json",
+        "record_id": "AP-CULT-PAGATI"
+      }
+    ],
+    "expected_facts": "Folk dance/performance."
+  },
+  {
+    "question": "Who is called Praja Kavi in the district account of Kattarupalli?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_culture.json",
+        "record_id": "AP-CULT-VEMANA"
+      }
+    ],
+    "expected_facts": "Yogi Vemana."
+  },
+  {
+    "question": "What traditional food made from gongura appears in the Andhra Pradesh cultural inventory?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_culture.json",
+        "record_id": "AP-CULT-GONGURA"
+      }
+    ],
+    "expected_facts": "Gongura Pachadi."
+  },
+  {
+    "question": "When was Andhra State created from the former Madras State, and what was its capital?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history.json",
+        "record_id": "AP-HIST-1953"
+      }
+    ],
+    "expected_facts": "1 October 1953; Kurnool."
+  },
+  {
+    "question": "When did Andhra State merge with the Telugu-speaking remaining region of Hyderabad State?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history.json",
+        "record_id": "AP-HIST-1956"
+      }
+    ],
+    "expected_facts": "1 November 1956."
+  },
+  {
+    "question": "What was the appointed date for the division of composite Andhra Pradesh into two states?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history.json",
+        "record_id": "AP-HIST-2014"
+      }
+    ],
+    "expected_facts": "2 June 2014."
+  },
+  {
+    "question": "What additions at Amaravati are associated with Ikshvaku patronage?",
+    "answerable": true,
+    "split": "corpus_pilot",
+    "filters": {},
+    "relevant_records": [
+      {
+        "source_file": "ap_history.json",
+        "record_id": "AP-HIST-IKSHVAKU"
+      }
+    ],
+    "expected_facts": "Two dharmachakras and additional Buddhist monument structures."
+  }
+]
