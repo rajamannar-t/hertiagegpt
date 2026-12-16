@@ -27,6 +27,9 @@ from models.rag_engine import RAGEngine
 from models.retriever import Retriever
 from preprocessing import ingest_knowledge_base as ingestion
 from test.evaluate import TEST_FILE, evaluate
+from test.compare_retrieval import compare, load_questions
+from models.search_filters import SearchFilters
+from models.hybrid_retriever import HybridRetriever
 
 ROOT = Path(__file__).resolve().parents[1]
 QUESTION = "Tell me about Borra Caves."
@@ -100,6 +103,23 @@ class TestPipeline(unittest.TestCase):
               f"record_recall@5={recall:.4f} mrr@5={mrr:.4f}", flush=True)
         # A nonzero hit is a minimal smoke-test assertion, not a quality target.
         self.assertGreater(hit, 0)
+
+    def test_phase2_real_filtered_hybrid(self):
+        retriever = HybridRetriever(self.db)
+        docs = retriever.retrieve("Suryalanka Beach", top_k=5,
+                                  filters=SearchFilters("Bapatla", "Beaches"))
+        self.assertTrue(docs)
+        self.assertTrue(all(d["metadata"]["district"] == "Bapatla" for d in docs))
+        self.assertTrue(all(d["metadata"]["record_id"] == "115" for d in docs))
+        self.assertFalse(retriever.retrieve("beach", filters=SearchFilters("Not a district")))
+
+    def test_phase2_real_mode_comparison(self):
+        results = compare(self.db, load_questions(), ["dense", "hybrid", "reranked"], 5)
+        for mode in ("dense", "hybrid", "reranked"):
+            self.assertEqual(results[mode]["errors"], 0, f"{mode}: retrieval errors")
+            self.assertGreater(results[mode]["all_answerable"]["hit"], 0)
+            self.assertEqual(results[mode]["all_answerable"]["n"], 31)
+        self.assertIn("holdout", results["calibration"])
 
     def make_llm(self, status=200):
         requests = []

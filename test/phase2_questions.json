@@ -1,0 +1,230 @@
+[
+  {
+    "split": "development",
+    "question": "What museum in Vizag lets visitors see the interior of INS Kursura?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "8"
+      }
+    ],
+    "filters": {},
+    "label_note": "INS Kursura is the submarine museum attraction."
+  },
+  {
+    "split": "development",
+    "question": "Which village produces lacquered toys using soft ankudu wood?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "27"
+      }
+    ],
+    "filters": {},
+    "label_note": "Etikoppaka traditional lacquered wooden toys."
+  },
+  {
+    "split": "development",
+    "question": "Where are punki-wood toys and dancing dolls crafted?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "26"
+      }
+    ],
+    "filters": {},
+    "label_note": "Kondapalli toys made using soft punki wood."
+  },
+  {
+    "split": "development",
+    "question": "Which destination is locally called Dipaladinne, the hill of lights?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "55"
+      }
+    ],
+    "filters": {},
+    "label_note": "Amaravati Mahachaitya is known as Dipaladinne."
+  },
+  {
+    "split": "development",
+    "question": "Tell me about the Bheemili beach area in Vizag.",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "5"
+      }
+    ],
+    "filters": {
+      "district": "Visakhapatnam"
+    },
+    "label_note": "Bheemili Beach primary record."
+  },
+  {
+    "split": "development",
+    "question": "Where can I see Borra Guhalu formations?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "3"
+      }
+    ],
+    "filters": {},
+    "label_note": "Borra Caves stalactites and stalagmites."
+  },
+  {
+    "split": "holdout",
+    "question": "Where can I find the musical instrument artisans of Bobbili?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "86"
+      }
+    ],
+    "filters": {},
+    "label_note": "The Bobbili Veena craft and artisans."
+  },
+  {
+    "split": "holdout",
+    "question": "Which village gave its name to a classical Indian dance?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "43"
+      }
+    ],
+    "filters": {},
+    "label_note": "Kuchipudi in Krishna district."
+  },
+  {
+    "split": "holdout",
+    "question": "Which coastal lake is known for migratory flamingos and a brackish water body?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "92"
+      }
+    ],
+    "filters": {},
+    "label_note": "Pulicat Lake and its bird sanctuary."
+  },
+  {
+    "split": "holdout",
+    "question": "Which citadel has Raja Mahal and Rani Mahal, near Tirupati?",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "12"
+      }
+    ],
+    "filters": {},
+    "label_note": "Chandragiri Fort."
+  },
+  {
+    "split": "holdout",
+    "question": "Find the Suryalanka shoreline specifically in Bapatla district.",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "115"
+      }
+    ],
+    "filters": {
+      "district": "Bapatla",
+      "category": "Beaches"
+    },
+    "label_note": "The Bapatla record, not the older Guntur-labelled record."
+  },
+  {
+    "split": "holdout",
+    "question": "Tell me about Rushikonda and its water sports.",
+    "answerable": true,
+    "relevant_records": [
+      {
+        "source_file": "aptourism_places.json",
+        "record_id": "4"
+      }
+    ],
+    "filters": {
+      "district": "Visakhapatnam",
+      "category": "Beaches"
+    },
+    "label_note": "Rushikonda Beach surfing and jet skiing."
+  },
+  {
+    "split": "development",
+    "question": "Write a Java implementation of merge sort.",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "development",
+    "question": "What is the orbital period of the planet Neptune?",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "development",
+    "question": "What is the capital city of Iceland?",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "development",
+    "question": "Explain the operating system page replacement algorithm.",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "holdout",
+    "question": "How do I train a convolutional neural network on MNIST?",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "holdout",
+    "question": "What are the molecular components of a DNA nucleotide?",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "holdout",
+    "question": "What is the binary representation of the number 127?",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  },
+  {
+    "split": "holdout",
+    "question": "Describe the lunar phases and the Earth-Moon orbit.",
+    "answerable": false,
+    "relevant_records": [],
+    "filters": {},
+    "label_note": "Out-of-domain query; no relevant tourism record labelled."
+  }
+]

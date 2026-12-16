@@ -2,6 +2,8 @@
 import logging
 import streamlit as st
 from models.rag_engine import RAGEngine
+from models.search_filters import SearchFilters, filter_options
+from config import Config
 
 # =====================================================
 # PAGE CONFIG
@@ -462,6 +464,19 @@ for message in st.session_state.messages:
 # =====================================================
 # CHAT INPUT
 # =====================================================
+# Optional explicit filters; keep the primary interface chat-only.
+with st.expander("Search filters", expanded=False):
+    st.caption(f"Retrieval: {Config.RETRIEVAL_MODE} · filters use recorded dataset metadata")
+    try:
+        districts, categories = filter_options(rag.retriever.db.fetch_corpus())
+    except Exception as exc:
+        logging.warning("Search filters unavailable: %s", type(exc).__name__)
+        districts, categories = [], []
+    district = st.selectbox("District", ["All districts", *districts])
+    category = st.selectbox("Category", ["All categories", *categories])
+filters = SearchFilters("" if district == "All districts" else district,
+                        "" if category == "All categories" else category)
+
 typed_question = st.chat_input(
     "Ask about temples, forts, history, or culture..."
 )
@@ -492,7 +507,7 @@ if question:
     with st.chat_message("assistant"):
         with st.spinner("Discovering your answer..."):
             try:
-                result = rag.answer_question(question)
+                result = rag.answer_question(question, **({"filters": filters} if filters.active else {}))
                 answer = result.get(
                     "answer",
                     "Sorry, I couldn't generate an answer.",

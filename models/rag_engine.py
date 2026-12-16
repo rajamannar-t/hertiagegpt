@@ -1,6 +1,6 @@
 """Retrieve once, preserve numbered source chunks, and validate citations."""
 from config import Config
-from models.retriever import Retriever
+from models.hybrid_retriever import make_retriever
 from models.prompts import PromptBuilder
 from models.llm import LLM, GenerationError
 from models.citations import citation_error
@@ -8,10 +8,10 @@ from models.citations import citation_error
 
 class RAGEngine:
     def __init__(self, retriever=None, llm=None):
-        self.retriever = retriever if retriever is not None else Retriever()
+        self.retriever = retriever if retriever is not None else make_retriever()
         self.llm = llm if llm is not None else LLM()
 
-    def answer_question(self, question, top_k=Config.TOP_K):
+    def answer_question(self, question, top_k=Config.TOP_K, filters=None):
         question = (question or "").strip()
         result = {"question": question, "answer": "", "sources": [],
                   "retrieved_chunks": [], "status": "empty", "retrieved_count": 0,
@@ -19,11 +19,11 @@ class RAGEngine:
         if not question:
             return {**result, "answer": "Please enter a question."}
 
-        documents = self.retriever.retrieve(question, top_k=top_k)
+        documents = self.retriever.retrieve(question, top_k=top_k, **({"filters": filters} if filters else {}))
         result.update(retrieved_chunks=documents, retrieved_count=len(documents))
         if not documents:
             return {**result, "status": "no_context",
-                    "answer": "No source material was found. Ensure the knowledge base has been indexed."}
+                    "answer": "No matching source material was found. Check your filters or ask a more specific question; ensure the knowledge base is indexed."}
 
         context = self.retriever.build_context_from_documents(documents)
         sources = self.retriever.build_sources(documents)

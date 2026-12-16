@@ -6,6 +6,7 @@ Retrieval and citation metadata formatting for HeritageGPT.
 import logging
 from models.database import VectorDatabase
 from config import Config
+from models.search_filters import filtered_corpus, where_for
 
 logger = logging.getLogger(__name__)
 
@@ -14,11 +15,19 @@ class Retriever:
     def __init__(self, db=None):
         self.db = db if db is not None else VectorDatabase()
 
-    def retrieve(self, query: str, top_k: int = Config.TOP_K) -> list[dict]:
+    def retrieve(self, query: str, top_k: int = Config.TOP_K, filters=None) -> list[dict]:
         if not query or not query.strip():
             return []
 
-        results = self.db.search(query=query.strip(), top_k=top_k)
+        if top_k < 1:
+            raise ValueError("top_k must be positive.")
+        options = {}
+        if filters and filters.active:
+            corpus = filtered_corpus(self.db, filters)
+            if not corpus:
+                return []
+            options["where"] = where_for(corpus, filters)
+        results = self.db.search(query=query.strip(), top_k=top_k, **options)
         ids = (results.get("ids") or [[]])[0] or []
         documents = (results.get("documents") or [[]])[0] or []
         metadatas = (results.get("metadatas") or [[]])[0] or []

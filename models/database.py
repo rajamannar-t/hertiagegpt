@@ -54,16 +54,26 @@ class VectorDatabase:
             self.collection.delete(ids=stale)
         return len(stale)
 
-    def search(self, query, top_k=Config.TOP_K):
+    def search(self, query, top_k=Config.TOP_K, where=None):
         if top_k < 1:
             raise ValueError("top_k must be positive.")
-        count = self.count()
+        count = len(self.collection.get(where=where, include=[])["ids"]) if where else self.count()
         if count == 0:
             return {"ids": [[]], "documents": [[]], "metadatas": [[]], "distances": [[]]}
         vector = EmbeddingModel.get_embedding(query)
+        options = {"where": where} if where else {}
         return self.collection.query(query_embeddings=[vector.tolist()],
                                      n_results=min(top_k, count),
-                                     include=["documents", "metadatas", "distances"])
+                                     include=["documents", "metadatas", "distances"], **options)
+
+    def fetch_corpus(self):
+        """Small local index snapshot: no embedding arrays or model calls."""
+        result = self.collection.get(include=["documents", "metadatas"])
+        ids, texts, metadata = result["ids"], result["documents"], result["metadatas"]
+        if len(ids) != len(texts) or len(ids) != len(metadata):
+            raise ValueError("Inconsistent Chroma corpus result.")
+        return [{"id": key, "text": text or "", "metadata": meta or {}}
+                for key, text, meta in zip(ids, texts, metadata)]
 
     def count(self):
         return self.collection.count()
