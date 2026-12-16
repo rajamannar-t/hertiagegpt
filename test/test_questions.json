@@ -1,0 +1,339 @@
+
+
+[
+  {
+    "question": "Tell me about Tyda",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0001",
+      "aptourism_places.json_0002",
+      "aptourism_places.json_0003",
+      "aptourism_places.json_0004",
+      "aptourism_places.json_0005",
+      "aptourism_places.json_0006"
+    ],
+    "expected_answer": "Tyda is a small tribal village in the Eastern Ghats, known for Jungle Bells Camp and nature tourism.",
+    "expected_facts": [
+      "Tyda is located between Visakhapatnam and Araku Valley.",
+      "Jungle Bells Camp is an ecotourism resort.",
+      "Visitors can enjoy trekking, hiking and bird watching.",
+      "The area has waterfalls and natural surroundings."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Bheemili Beach",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0006",
+      "aptourism_places.json_0007",
+      "aptourism_places.json_0008",
+      "aptourism_places.json_0009",
+      "aptourism_places.json_0010",
+      "aptourism_places.json_0011",
+      "aptourism_places.json_0012",
+      "aptourism_places.json_0013"
+    ],
+    "expected_answer": "Bheemili Beach is a coastal destination near Visakhapatnam, associated with a former Dutch settlement.",
+    "expected_facts": [
+      "Bheemili is also known as Bheemunipatnam.",
+      "It is a former Dutch settlement.",
+      "The beach has golden sand and blue waters.",
+      "A Dutch cemetery and ruined fort are nearby."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Simhachalam Temple",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0013",
+      "aptourism_places.json_0014",
+      "aptourism_places.json_0015",
+      "aptourism_places.json_0016",
+      "aptourism_places.json_0017",
+      "aptourism_places.json_0018",
+      "aptourism_places.json_0019"
+    ],
+    "expected_answer": "Simhachalam Temple is an ancient hilltop temple dedicated to Varaha Lakshmi Narasimha Swamy.",
+    "expected_facts": [
+      "The temple is located on Simhachalam Hill.",
+      "The main deity is Varaha Lakshmi Narasimha Swamy.",
+      "The temple follows Kalinga-style architecture.",
+      "The deity is covered with sandalwood paste for most of the year."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Borra Caves",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0029",
+      "aptourism_places.json_0030",
+      "aptourism_places.json_0031",
+      "aptourism_places.json_0032",
+      "aptourism_places.json_0033",
+      "aptourism_places.json_0034",
+      "aptourism_places.json_0035",
+      "aptourism_places.json_0036"
+    ],
+    "expected_answer": "Borra Caves are ancient caves near Araku, known for their stalactite and stalagmite formations.",
+    "expected_facts": [
+      "Borra Caves are located near Araku.",
+      "The caves contain stalactites and stalagmites.",
+      "They are considered among India's deepest caves."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Undavalli Caves",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0132",
+      "aptourism_places.json_0133"
+    ],
+    "expected_answer": "Undavalli Caves are rock-cut caves located in Guntur district, featuring multiple levels and historical sculptures.",
+    "expected_facts": [
+      "The caves are located in Guntur district.",
+      "The caves have three levels.",
+      "The earliest caves date back to around the 6th century CE.",
+      "The sculptures include Brahma, Vishnu and Maheshwara."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Uppalapadu Bird Sanctuary",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0159",
+      "aptourism_places.json_0160",
+      "aptourism_places.json_0161",
+      "aptourism_places.json_0162",
+      "aptourism_places.json_0163",
+      "aptourism_places.json_0164",
+      "aptourism_places.json_0165"
+    ],
+    "expected_answer": "Uppalapadu Bird Sanctuary near Guntur is a destination for migratory birds and bird watchers.",
+    "expected_facts": [
+      "The sanctuary is located near Guntur.",
+      "Migratory birds visit between September and February.",
+      "Around 40 species of migratory birds are found there.",
+      "Painted storks and spot-billed pelicans are among the birds."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Ethipothala Waterfalls",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0149",
+      "aptourism_places.json_0150",
+      "aptourism_places.json_0151",
+      "aptourism_places.json_0152",
+      "aptourism_places.json_0153",
+      "aptourism_places.json_0154",
+      "aptourism_places.json_0155",
+      "aptourism_places.json_0156"
+    ],
+    "expected_answer": "Ethipothala Waterfalls are formed by mountain streams and are a tourist attraction near Nagarjuna Sagar.",
+    "expected_facts": [
+      "The waterfall is formed by three streams.",
+      "The waterfall is approximately 70 feet high.",
+      "It joins the Krishna River.",
+      "A crocodile breeding centre is located nearby."
+    ],
+    "answerable": true
+  },
+
+  {
+    "question": "Tell me about Etikoppaka village",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0054",
+      "aptourism_places.json_0055",
+      "aptourism_places.json_0056"
+    ],
+    "expected_answer": "Etikoppaka is a village in Visakhapatnam district famous for its traditional wooden toys and handicrafts.",
+    "expected_facts": [
+      "Etikoppaka is located on the banks of the Varaha River.",
+      "The village is famous for wooden toys and carvings.",
+      "The wood used for making toys is locally known as ankudu.",
+      "The toys are coated with lacquer.",
+      "The village is about 65 km from Visakhapatnam."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Udayagiri Fort",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0614",
+      "aptourism_places.json_0615",
+      "aptourism_places.json_0616"
+    ],
+    "expected_answer": "Udayagiri Fort is a historic hill fort that once served as an important power centre because of its natural defences.",
+    "expected_facts": [
+      "Udayagiri Fort is located in the Nellore region.",
+      "The fort was associated with Langula Gajapati in the 14th century.",
+      "The fort stretches across the flat tops of two adjacent hills.",
+      "Steps have been cut into the rocks to reach the fort."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Explain the history and importance of Penukonda Fort",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0576",
+      "aptourism_places.json_0577",
+      "aptourism_places.json_0578",
+      "aptourism_places.json_0579",
+      "aptourism_places.json_0580"
+    ],
+    "expected_answer": "Penukonda was an important defensive centre of the Vijayanagara Kingdom and contains historical structures, temples and monuments.",
+    "expected_facts": [
+      "Penukonda served as the second capital of the Vijayanagara Kingdom after the fall of Hampi.",
+      "It was earlier called Ghanagiri or Ghanadri.",
+      "The fort has seven citadels.",
+      "Gagan Mahal was constructed in 1575 AD.",
+      "The fort contains Yerramanchi Gate and Babayya Darga."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Rollapadu Wildlife Sanctuary",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0302",
+      "aptourism_places.json_0303"
+    ],
+    "expected_answer": "Rollapadu Wildlife Sanctuary is a wildlife and birding destination in Kurnool district.",
+    "expected_facts": [
+      "Rollapadu Wildlife Sanctuary is located in Kurnool district.",
+      "Birding is an activity associated with the destination.",
+      "Photography is an activity associated with the destination.",
+      "Trekking is an activity associated with the destination."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Nallamala Hills",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0381",
+      "aptourism_places.json_0382",
+      "aptourism_places.json_0383"
+    ],
+    "expected_answer": "Nallamala Hills is a forested hilly region containing wildlife sanctuaries, rivers and adventure tourism destinations.",
+    "expected_facts": [
+      "The area contains hills, plateaus, ridges, gorges and deep valleys.",
+      "The region supports dry and moist deciduous forests.",
+      "Rajiv Gandhi Wildlife Sanctuary and Gundla Brahmeswaram Wildlife Sanctuary form part of the tiger reserve area.",
+      "The Krishna River forms the northern boundary of the tiger reserve."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Belum Caves",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0304",
+      "aptourism_places.json_0305",
+      "aptourism_places.json_0306"
+    ],
+    "expected_answer": "Belum Caves are a large cave system in Kurnool district, known for their underground passages and natural cave formations.",
+    "expected_facts": [
+      "Belum Caves are located in Belum Village, Kurnool district.",
+      "The caves contain stalactite and stalagmite formations.",
+      "The cave system was formed by the flow of underground water from the Chitravathi River.",
+      "The deepest point is called Pataalaganga.",
+      "The caves are also known as Belum Guhalu."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Explain the history and importance of Mahanandi Temple",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0332",
+      "aptourism_places.json_0333",
+      "aptourism_places.json_0334",
+      "aptourism_places.json_0335"
+    ],
+    "expected_answer": "Mahanandi is famous for the Mahanandiswara Temple, a Shiva temple dating back to the 7th century, and its naturally flowing temple water pools.",
+    "expected_facts": [
+      "Mahanandi is located east of the Nallamala Hills.",
+      "The Mahanandiswara Temple is dedicated to Lord Shiva.",
+      "The initial temple structure was built by the Chalukyas in the 7th century.",
+      "The temple has architectural contributions from the Badami Chalukya and Vijayanagara styles.",
+      "The temple has three pools, including one with uninterrupted water flow."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What are the Nava Nandi temples?",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0332",
+      "aptourism_places.json_0333"
+    ],
+    "expected_answer": "The Nava Nandi temples are nine sacred shrines located within a 15 km radius of Mahanandi.",
+    "expected_facts": [
+      "The Nava Nandi temples are located within a 15 km radius of Mahanandi.",
+      "Mahanandi is one of the nine Nandi temples.",
+      "The other temples include Shivanandi and Vinayakanandi.",
+      "The remaining temples include Somanandi, Prathamanandi, Garudanandi, Suryanandi, Krishnanandi and Naganandi."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about the important attractions near Srisailam",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0326",
+      "aptourism_places.json_0327",
+      "aptourism_places.json_0328",
+      "aptourism_places.json_0329"
+    ],
+    "expected_answer": "Important attractions mentioned in the source include Srisailam Dam, Sikhareswaram, Pathala Ganga, Sakshi Ganapathi and Paladhara Panchadhara.",
+    "expected_facts": [
+      "Srisailam Dam is constructed across the Krishna River.",
+      "Sikhareswaram is home to a temple dedicated to Sikhareswara Swamy.",
+      "Pathala Ganga is about 1 km from Mallikarjuna Swamy Temple.",
+      "Devotees can take a dip in the Krishna River at Pathala Ganga.",
+      "Sakshi Ganapathi is believed to maintain an account of visiting pilgrims."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "Tell me about Tripurantakam and its temples",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0351",
+      "aptourism_places.json_0352"
+    ],
+    "expected_answer": "Tripurantakam is an important pilgrimage centre known for the Tripurantakeswara Swamy and Tripura Sundari Devi temples.",
+    "expected_facts": [
+      "Tripurantakam is described as the eastern gateway to Srisailam.",
+      "It has temples dedicated to Tripurantakeswara Swamy and Tripura Sundari Devi.",
+      "The Tripurantakeswara Swamy Temple is located on a hill.",
+      "The hill temple can be reached by a motorable road or staircase.",
+      "Inscriptions in the town date back to the 12th century CE."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is the significance of the Paladhara Panchadhara attraction near Srisailam?",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0328",
+      "aptourism_places.json_0329",
+      "aptourism_places.json_0330"
+    ],
+    "expected_answer": "Paladhara Panchadhara is an attraction near Srisailam consisting of two natural springs that form a waterfall.",
+    "expected_facts": [
+      "Paladhara Panchadhara is about 4 km from the Srisailam temple area.",
+      "It consists of two natural springs.",
+      "The springs are traditionally believed to have originated from Shiva's forehead.",
+      "The source associates the location with Adi Shankara composing Sivanandalahari."
+    ],
+    "answerable": true
+  },
+  {
+    "question": "What is the historical importance of Belum Caves?",
+    "relevant_chunk_ids": [
+      "aptourism_places.json_0305",
+      "aptourism_places.json_0306"
+    ],
+    "expected_answer": "Belum Caves are geologically and historically important, with indications of their use by Jain and Buddhist monks in earlier centuries.",
+    "expected_facts": [
+      "Belum Caves are a centrally protected Monument of National Importance.",
+      "There are indications that Jain monks occupied the caves.",
+      "There are indications that Buddhist monks occupied the caves.",
+      "Buddhist relics were found inside the caves."
+    ],
+    "answerable": true
+  }
+]
