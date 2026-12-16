@@ -142,7 +142,8 @@ Streamlit / CLI → RAGEngine → Retriever → numbered context
   citations, the engine retries once, then withholds the unsupported answer. A
   model-declared insufficient-evidence response is shown separately.
 - Source citations identify evidence candidates, not independently verified facts.
-- Each question is retrieved independently; chat history is display-only.
+- Each answer retrieves fresh evidence; optional session-local conversational
+  context is used only for search-query interpretation, never as evidence.
 - Review original source licensing, duplicated attractions, current district names,
   and out-of-date tourism information before public distribution.
 - No live prices, timings, travel routes or current government data are guaranteed.
@@ -207,3 +208,71 @@ and empty human-review fields. Count factual claims, supported claims, answer
 correctness and relevance independently. Do not treat citation-number validity
 as faithfulness; review the exact evidence against each claim. This command
 uses live Groq requests and may consume API quota.
+
+
+## Phase 3: Conversational, bilingual heritage assistant
+
+Phase 3 keeps the single chat interface, existing vector index, and Phase 2
+retrieval modes. No new API key or embedding model is required. For day-to-day
+use, choose `RAG_RETRIEVAL_MODE=hybrid` in your existing `.env`.
+
+Open **Chat settings and search filters** in the chat interface:
+
+- **Answer language:** Auto detects Telugu-script input; select English or Telugu
+  explicitly to override. Select Telugu for romanized Telugu input. Groq translates
+  Telugu and resolves contextual questions into a standalone English search query,
+  so the same English-oriented MiniLM index can be used. The original question and
+  interpreted query are passed to grounded answer generation. Telugu output must
+  contain Telugu script; this is only a minimal language check, not translation
+  quality evaluation. Citations retain the English `[SOURCE n]` labels.
+- **Remember recent questions:** On by default. Up to three recent successful
+  search queries and titles of cited sources are sent to Groq with the current
+  question, never previous answer text or source-number labels. A new independent
+  question is intended to remain independent. Disable this option for one-turn
+  queries; **Start a new conversation** clears session history. History stays in
+  the Streamlit session, not the shared cached engine or a persistent database.
+  This option does not disable Groq processing of the current question.
+- **Itinerary:** Ask for a trip (e.g. "Plan a two-day heritage trip in
+  Visakhapatnam") or enable the explicit itinerary setting. The retriever gets
+  one larger candidate pool and prefers distinct records when selecting up to
+  eight chunks by default. Explicit district/category filters still apply.
+  Suggested stops must have citations. The model is instructed not to invent
+  routing, opening hours, costs, availability or travel times.
+- **Map:** A collapsed map appears when cited source records have valid
+  coordinates. Only indexed metadata is used; duplicate named locations are
+  combined and missing, non-finite, out-of-range or null-island coordinates are
+  skipped. The map lists matching source labels; it is not a navigation service.
+  Map tiles require browser connectivity. Coordinates and recorded districts
+  have not been independently verified.
+
+### Try it
+
+1. "Tell me about Borra Caves."
+2. "How were they formed?" (the interpreted query should mention Borra Caves).
+3. "బొర్రా గుహల గురించి చెప్పండి" (Auto or Telugu response mode).
+4. Start a new conversation, select a district if desired, and ask for a
+   two-day itinerary. Expand the cited-place map and compare pins to sources.
+
+### Verification
+
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s integration_tests -v
+python -m integration_tests.live_groq
+python -m integration_tests.live_phase3
+```
+
+The dependency-backed tests cover real storage, embedding, retrieval, the OpenAI
+SDK with stubbed Groq HTTP responses, and Streamlit session state. The two
+explicit live scripts use your local key and indexed dataset and may consume API
+quota. Phase 3 requires one additional Groq request for Telugu-script input,
+explicit Telugu mode or a question with recent history. Translation/rewrite
+errors are shown explicitly instead of silently retrieving an unresolved query.
+There are at most two answer-generation attempts, separately counted from the
+rewrite. Extra model calls mean possible additional latency.
+
+Phase 3 is not a verified trip optimizer, native multilingual embedding benchmark,
+or factual-entailment validator. Review Telugu terminology, follow-up resolution,
+individual claims and citation support, itinerary logistics, and dataset map
+coordinates manually before merging. The existing retrieval benchmark remains
+unchanged and measures retrieval only, not these new user-facing capabilities.

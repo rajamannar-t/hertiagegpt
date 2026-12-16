@@ -23,11 +23,18 @@ class LLM:
                              timeout=60.0, max_retries=2)
 
     def generate(self, prompt):
+        return self._complete(PromptBuilder.SYSTEM_INSTRUCTIONS, prompt)
+
+    def resolve_search_query(self, system, payload):
+        """Separate query-preparation instruction from grounded answer generation."""
+        return self._complete(system, payload)
+
+    def _complete(self, system, prompt):
         try:
             result = self.client.chat.completions.create(
                 model=Config.MODEL_NAME,
                 messages=[
-                    {"role": "system", "content": PromptBuilder.SYSTEM_INSTRUCTIONS},
+                    {"role": "system", "content": system},
                     {"role": "user", "content": prompt},
                 ],
                 temperature=Config.TEMPERATURE,

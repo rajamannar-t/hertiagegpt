@@ -2,6 +2,7 @@
 import logging
 import streamlit as st
 from models.rag_engine import RAGEngine
+from models.conversation import MAX_QUESTION_CHARS, recent_searches
 from models.search_filters import SearchFilters, filter_options
 from config import Config
 
@@ -387,7 +388,7 @@ if not st.session_state.messages:
         ("🛕  Famous temples", "What are the famous temples in Andhra Pradesh?"),
         ("🏰  Historic forts", "Tell me about the historic forts in Andhra Pradesh."),
         ("🌊  Beautiful beaches", "What are some notable beaches in Andhra Pradesh?"),
-        ("📜  Local history", "Tell me about the history and heritage of Amaravati."),
+        ("🗺️  Plan a heritage trip", "Plan a two-day heritage trip in Visakhapatnam."),
     ]
 
     col1, col2 = st.columns(2)
@@ -450,23 +451,31 @@ def show_sources(sources):
                 st.divider()
 
 
-# =====================================================
-# CONVERSATION HISTORY
-# =====================================================
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.markdown(message["content"])
+def show_map(markers):
+    if not markers:
+        return
+    with st.expander(f"📍 Map of cited places · {len(markers)}"):
+        st.caption("Recorded dataset coordinates; not live navigation or verified routes.")
+        st.map(
+            [{"latitude": p["latitude"], "longitude": p["longitude"]} for p in markers],
+            latitude="latitude", longitude="longitude",
+        )
+        for point in markers:
+            refs = ", ".join(f"SOURCE {n}" for n in point["source_numbers"])
+            st.text(f"{point['title']} · {point['district']} · {refs}")
 
-        if message["role"] == "assistant":
-            show_sources(message.get("sources", []))
-
 
 # =====================================================
-# CHAT INPUT
+# CHAT SETTINGS AND HISTORY
 # =====================================================
-# Optional explicit filters; keep the primary interface chat-only.
-with st.expander("Search filters", expanded=False):
+with st.expander("Chat settings and search filters", expanded=False):
     st.caption(f"Retrieval: {Config.RETRIEVAL_MODE} · filters use recorded dataset metadata")
+    language = st.selectbox("Answer language", ["Auto", "English", "తెలుగు (Telugu)"])
+    language = {"Auto": "auto", "English": "english", "తెలుగు (Telugu)": "telugu"}[language]
+    memory = st.checkbox("Remember recent questions for follow-ups", value=True,
+                         help="Sends up to three recent successful search queries and cited titles to Groq, not previous answers.")
+    itinerary = st.checkbox("Plan a day-by-day itinerary", value=False)
+    st.caption("Telugu questions and follow-ups may require one extra Groq request. Trips are suggestions, not live travel routes.")
     try:
         districts, categories = filter_options(rag.retriever.db.fetch_corpus())
     except Exception as exc:
@@ -477,8 +486,19 @@ with st.expander("Search filters", expanded=False):
 filters = SearchFilters("" if district == "All districts" else district,
                         "" if category == "All categories" else category)
 
+for message in st.session_state.messages:
+    with st.chat_message(message["role"]):
+        st.markdown(message["content"])
+
+        if message["role"] == "assistant":
+            if message.get("query_resolution_attempts") and message.get("retrieval_query"):
+                st.caption(f"Search interpreted as: {message['retrieval_query']}")
+            show_sources(message.get("sources", []))
+            show_map(message.get("map_markers", []))
+
 typed_question = st.chat_input(
-    "Ask about temples, forts, history, or culture..."
+    "Ask about heritage, plan a trip, or ask in Telugu...",
+    max_chars=MAX_QUESTION_CHARS,
 )
 
 # Support clickable example prompts.
@@ -493,6 +513,7 @@ else:
 # GENERATE ANSWER
 # =====================================================
 if question:
+    history = recent_searches(st.session_state.messages) if memory else []
     st.session_state.messages.append({
         "role": "user",
         "content": question,
@@ -503,11 +524,15 @@ if question:
 
     answer = ""
     sources = []
+    result = {}
 
     with st.chat_message("assistant"):
         with st.spinner("Discovering your answer..."):
             try:
-                result = rag.answer_question(question, **({"filters": filters} if filters.active else {}))
+                result = rag.answer_question(
+                    question, history=history, language=language, itinerary=itinerary,
+                    **({"filters": filters} if filters.active else {}),
+                )
                 answer = result.get(
                     "answer",
                     "Sorry, I couldn't generate an answer.",
@@ -523,11 +548,16 @@ if question:
 
         st.markdown(answer)
         show_sources(sources)
+        show_map(result.get("map_markers", []))
 
     st.session_state.messages.append({
         "role": "assistant",
         "content": answer,
         "sources": sources,
+        "status": result.get("status", "error"),
+        "retrieval_query": result.get("retrieval_query", ""),
+        "query_resolution_attempts": result.get("query_resolution_attempts", 0),
+        "map_markers": result.get("map_markers", []),
     })
 
     # Refresh to remove the welcome screen and show the conversation.
