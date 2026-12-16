@@ -1,0 +1,40 @@
+name: HeritageGPT Java and Python API
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-api.txt
+      - name: Install lightweight API dependencies
+        run: python -m pip install -r requirements-api.txt
+      - name: Python API contract tests
+        run: python -m unittest discover -s tests -p test_rag_api.py -v
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: backend/pom.xml
+      - name: Java build and gateway tests
+        run: mvn -B -f backend/pom.xml verify
+      - name: Real Java to Python HTTP smoke test
+        run: |
+          python -m uvicorn integration_tests.api_fixture:app --host 127.0.0.1 --port 8001 > python-api.log 2>&1 &
+          python_pid=$!
+          java -jar backend/target/heritagegpt-backend-1.4.0.jar > java-api.log 2>&1 &
+          java_pid=$!
+          trap 'kill "$python_pid" "$java_pid" 2>/dev/null || true' EXIT
+          python -m integration_tests.phase4_http_smoke || { cat java-api.log python-api.log; exit 1; }

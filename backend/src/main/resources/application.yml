@@ -1,0 +1,17 @@
+server:
+  address: 127.0.0.1
+  port: ${HERITAGE_API_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+spring:
+  application:
+    name: HeritageGPT
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+heritage:
+  rag:
+    base-url: ${HERITAGE_RAG_URL:http://127.0.0.1:8001}
+    connect-timeout: ${HERITAGE_RAG_CONNECT_TIMEOUT:3s}
+    read-timeout: ${HERITAGE_RAG_READ_TIMEOUT:180s}

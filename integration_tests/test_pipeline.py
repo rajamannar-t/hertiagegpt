@@ -156,6 +156,25 @@ class TestPipeline(unittest.TestCase):
         self.assertIn(result["sources"][0]["excerpt"], prompt)
         self.assertIn(result["sources"][0]["chunk_id"], prompt)
 
+    def test_phase4_http_real_rag_adapter(self):
+        from fastapi.testclient import TestClient
+        from rag_api.main import create_app
+        from rag_api.service import RagService
+
+        llm, requests = self.make_llm()
+        engine = RAGEngine(self.retriever, llm)
+        client = TestClient(create_app(RagService(engine=engine, db=self.db)))
+        ready = client.get("/internal/v1/ready")
+        self.assertEqual(ready.status_code, 200, ready.text)
+        self.assertEqual(ready.json()["missingCuratedRecords"], 0)
+        response = client.post("/internal/v1/chat", json={"question": QUESTION, "topK": 5})
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["status"], "success")
+        self.assertEqual(body["sources"][0]["sourceNumber"], 1)
+        self.assertIn(body["sources"][0]["chunkId"], requests[0]["messages"][1]["content"])
+        self.assertNotIn("retrievedChunks", body)
+
     def test_llm_provider_failure(self):
         llm, _ = self.make_llm(status=401)
         with self.assertRaises(GenerationError):

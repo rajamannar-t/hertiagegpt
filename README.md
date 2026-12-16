@@ -347,3 +347,59 @@ The separate 24-question English development pilot does not alter the Phase 3.5
 suite; run `--suite phase35` for the original 24 questions. Neither measures
 answer accuracy, independent generalization or multilingual generation.
 See [history corpus card and source register](docs/ap_heritage_history_v1.md).
+
+## Phase 4.1–4.2 — Java Spring Boot backend (v1.4.0)
+
+HeritageGPT can now run as a local two-service application. Spring Boot owns
+the public-facing REST contract; FastAPI adapts the existing Python RAG engine.
+The Streamlit interface, datasets, ingestion, retrieval and evaluation remain
+available without Java.
+
+```text
+Client / future React UI -> Spring Boot :8080 -> FastAPI :8001
+                                              -> RAGEngine -> Chroma + Groq
+```
+
+**Requirements:** Python 3.11 recommended, Java 21, Maven 3.9+, a configured
+`.env` with your existing Groq API key, and an up-to-date Chroma index.
+
+From the repository root, in the activated Python environment:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m preprocessing.validate_corpus
+python -m preprocessing.ingest_knowledge_base
+python -m uvicorn rag_api.main:app --host 127.0.0.1 --port 8001
+```
+
+Keep that terminal running. Open a second terminal at the repository root:
+
+```powershell
+cd backend
+mvn spring-boot:run
+```
+
+In a third terminal:
+
+```powershell
+Invoke-RestMethod http://127.0.0.1:8080/api/health
+Invoke-RestMethod http://127.0.0.1:8080/api/ready
+$body = @{question="Who was Kubja Vishnuvardhana?";language="english";topK=5} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8080/api/chat -ContentType "application/json" -Body $body
+```
+
+Open Swagger UI: http://127.0.0.1:8080/swagger-ui/index.html
+
+`/api/health` confirms Java is running; `/api/ready` checks that the internal
+service can see all curated record identities in the index and has a Groq key
+configured. Readiness does not contact Groq or guarantee answer accuracy.
+Test before merging with `python -m unittest discover -s tests -v`,
+`python -m unittest discover -s integration_tests -v`, and
+`mvn -f backend/pom.xml verify`. Run the existing live check separately:
+`python -m integration_tests.live_groq`. Then manually check grounded,
+English and Telugu answers via the Java endpoint.
+
+See [Phase 4 API contract and verification](docs/phase4_backend.md).
+These development services bind to loopback by default; do not expose them
+to the internet until authentication, authorization and deployment hardening
+are implemented.
