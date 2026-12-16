@@ -70,6 +70,13 @@ class Config:
     # =================================================
 
     TOP_K = 5
+    # Keep the Phase 1 baseline selectable for fair comparisons.
+    RETRIEVAL_MODE = os.getenv("RAG_RETRIEVAL_MODE", "dense").lower()
+    CANDIDATE_K = 20
+    RRF_CONSTANT = 60
+    RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    # An optional query-level cosine-distance gate; calibrate before enabling.
+    MAX_DISTANCE = os.getenv("RAG_MAX_DISTANCE", "").strip()
 
     # =================================================
     # Dataset
@@ -117,4 +124,4 @@ class Config:
 
     APP_NAME = "HeritageGPT"
 
-    VERSION = "1.1.0"
+    VERSION = "1.2.0"

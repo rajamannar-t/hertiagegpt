@@ -1,4 +1,4 @@
-name: Phase 1 integration
+name: HeritageGPT RAG integration
 
 on:
   pull_request:
@@ -33,5 +33,5 @@ jobs:
         run: python -m compileall -q app.py main.py config.py models components pages preprocessing test tests integration_tests styles
       - name: Unit and file-format tests
         run: python -m unittest discover -s tests -v
-      - name: Real database, embeddings, retrieval and Streamlit
+      - name: Real database, embeddings, retrieval, reranking, evaluation and Streamlit
         run: python -m unittest discover -s integration_tests -v

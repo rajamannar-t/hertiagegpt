@@ -149,3 +149,61 @@ Streamlit / CLI → RAGEngine → Retriever → numbered context
 - Dependency ranges are not a fully reproducible lockfile.
 
 Author: **Raja Mannar**
+
+## Phase 2: Advanced RAG
+
+The existing Phase 1 dense-only retriever remains the default and benchmark
+control. Set one of these values in your existing local `.env` (keep the API
+key and embedding model unchanged):
+
+```dotenv
+RAG_RETRIEVAL_MODE=hybrid
+# dense | hybrid | reranked
+```
+
+- **dense:** original cosine-distance retrieval.
+- **hybrid:** conservative place-name query expansion, semantic search and
+  BM25 keyword search, combined using reciprocal rank fusion (RRF).
+- **reranked:** hybrid candidate pool scored by a CPU cross-encoder
+  `cross-encoder/ms-marco-MiniLM-L-6-v2`. First use downloads another model.
+  Its scores are ranking signals, not confidence percentages; failures are not
+  silently replaced with a different retrieval mode in the evaluation.
+
+The optional district and category controls use the recorded dataset metadata,
+not current administrative-boundary claims. Categories can contain several
+values per record. Filters apply to both dense and lexical retrieval. The chat
+stays the primary interface. The same existing cosine index is used: no
+re-embedding is needed to switch retrieval modes. The lexical index is built
+from a fresh text snapshot of the small local corpus; at larger scales replace
+this with a persistent lexical index.
+
+### Reproducible comparison
+
+```bash
+python -m unittest discover -s tests -v
+python -m unittest discover -s integration_tests -v
+python -m test.compare_retrieval --modes dense hybrid reranked --k 5
+```
+
+The expanded small benchmark includes 19 original labelled queries, 12 new
+answerable queries (paraphrases and explicit filters), and 8 out-of-domain
+queries. Report Hit@K, record Recall@K, MRR@K and median retrieval time for the
+same queries; the initial model load affects latency. The labels identify
+primary records, not every relevant passage. No Groq key is needed.
+A development-only cosine-distance threshold is evaluated on separate holdout
+queries. It is intentionally not enabled by default; the tiny development and
+holdout sets do not justify production confidence claims. For an experiment,
+set `RAG_MAX_DISTANCE` based on the candidate in the JSON report; it applies
+only to hybrid/reranked retrieval, not the dense control.
+
+### Answer review (opt-in live calls)
+
+```bash
+python -m test.answer_review --mode hybrid --split holdout --limit 3
+```
+
+The worksheet contains the answer, status, cited source numbers, source excerpts
+and empty human-review fields. Count factual claims, supported claims, answer
+correctness and relevance independently. Do not treat citation-number validity
+as faithfulness; review the exact evidence against each claim. This command
+uses live Groq requests and may consume API quota.

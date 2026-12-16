@@ -13,3 +13,5 @@ test/evaluation_results_*.csv
 preprocessing/logs/
 preprocessing/cleaned_data/
 preprocessing/chunks/
+test/phase2_results_*.json
+test/answer_review_*.json
