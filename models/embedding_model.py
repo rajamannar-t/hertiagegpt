@@ -1,6 +1,5 @@
 """One consistent SentenceTransformer model for ingestion and retrieval."""
 import logging
-from sentence_transformers import SentenceTransformer
 from config import Config
 
 class EmbeddingModel:
@@ -12,6 +11,7 @@ class EmbeddingModel:
         model_name = model_name or getattr(Config, "EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
         if cls._model is None:
             logging.info("Loading embedding model: %s", model_name)
+            from sentence_transformers import SentenceTransformer
             cls._model = SentenceTransformer(model_name)
             cls._loaded_name = model_name
         elif cls._loaded_name != model_name:

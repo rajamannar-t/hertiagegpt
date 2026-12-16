@@ -42,7 +42,7 @@ class Config:
     # LLM Configuration
     # =================================================
 
-    MODEL_NAME = "openai/gpt-oss-20b"
+    MODEL_NAME = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
 
     TEMPERATURE = 0.2
 
@@ -61,7 +61,9 @@ class Config:
     CHROMA_DB_PATH = str(BASE_DIR / "vector_db" / "chroma_db")
 
     # Combined tourism dataset collection
-    COLLECTION_NAME = "heritage_combined_test"
+    COLLECTION_NAME = "heritage_v2_cosine"
+
+    DISTANCE_METRIC = "cosine"
 
     # =================================================
     # Retrieval
@@ -79,12 +81,6 @@ class Config:
         BASE_DIR / "datasets" / "aptourism_places.json"
     )
 
-    CHUNK_FILE = (
-        BASE_DIR
-        / "preprocessing"
-        / "chunks"
-        / "atourism_places_chunks.json"
-    )
 
     # =================================================
     # Logging
@@ -121,4 +117,4 @@ class Config:
 
     APP_NAME = "HeritageGPT"
 
-    VERSION = "1.0.0"
+    VERSION = "1.1.0"

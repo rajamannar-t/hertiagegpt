@@ -14,8 +14,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 from config import Config
-from chromadb import PersistentClient
-from models.embedding_model import EmbeddingModel
+from models.database import VectorDatabase
 
 try:
     from pypdf import PdfReader
@@ -28,12 +27,7 @@ except ImportError:
 
 DATA_DIR = Path(getattr(Config, "DATASET_FOLDER", PROJECT_ROOT / "datasets"))
 LOG_DIR = PROJECT_ROOT / "preprocessing" / "logs"
-MANIFEST = LOG_DIR / "ingestion_manifest.json"
-LOG_DIR.mkdir(parents=True, exist_ok=True)
-logging.basicConfig(level=getattr(logging, getattr(Config, "LOG_LEVEL", "INFO").upper(), logging.INFO),
-                    format="%(asctime)s | %(levelname)s | %(message)s",
-                    handlers=[logging.StreamHandler(),
-                              logging.FileHandler(LOG_DIR / "ingestion.log", encoding="utf-8")])
+MANIFEST = LOG_DIR / f"ingestion_manifest_{Config.COLLECTION_NAME}.json"
 log = logging.getLogger("heritage_ingestion")
 SUPPORTED = {".json", ".txt", ".csv", ".pdf", ".docx"}
 CHUNK_SIZE, CHUNK_OVERLAP, BATCH_SIZE = 1000, 120, 64
@@ -113,7 +107,7 @@ def metadata_for(source, title, item, chunk_index, chunk_text, record_id=None):
     categories=list_names(item.get("categories")) or scalar(item.get("category")) or scalar(item.get("tourism_type"))
     source_base=scalar(item.get("source_url"))
     relative_url=scalar(item.get("url"))
-    source_url=urljoin(source_base, relative_url) if source_base and relative_url.startswith("/") else (source_base or relative_url)
+    source_url=urljoin(source_base, relative_url) if relative_url else source_base
     # Chroma metadata values must be primitive values, not nested objects/lists.
     return {
         "source_file": source,
@@ -134,9 +128,7 @@ def metadata_for(source, title, item, chunk_index, chunk_text, record_id=None):
 
 def make_id(source, record_key, index):
     raw=f"{source}::{record_key}::{index}"
-    return "hg_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[: thirty_two()]
-
-def thirty_two(): return 32
+    return "hg_" + hashlib.sha256(raw.encode("utf-8")).hexdigest()[:32]
 
 def records_from_json(path, source):
     data=json.loads(path.read_text(encoding="utf-8-sig"))
@@ -146,8 +138,10 @@ def records_from_json(path, source):
     out=[]
     for n,obj in enumerate(objects):
         if not isinstance(obj,dict):
+            if not isinstance(obj, str):
+                raise ValueError(f"JSON row {n + 1} must be an object or string.")
             text=clean(obj); meta={"title":path.stem,"source":path.name}
-            key=n
+            key=f"row-{n}"
         else:
             # Existing structured chunks are supported without reserializing metadata.
             if any(k in obj for k in ("text","content","body")):
@@ -156,7 +150,11 @@ def records_from_json(path, source):
             else:
                 text=destination_text(obj)
                 meta=obj
-            key=obj.get("id", obj.get("record_id", n))
+            key=obj.get("id")
+            if key is None or key == "":
+                key=obj.get("record_id")
+            if key is None or key == "":
+                key=f"row-{n}"
         if not text: continue
         title=clean(meta.get("title") or meta.get("name") or path.stem)
         for i,part in enumerate(split_text(text)):
@@ -249,50 +247,45 @@ def save_manifest(data):
     temp.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding="utf-8")
     temp.replace(MANIFEST)
 
-def ingest_one(path, collection, model, manifest):
+def ingest_one(path, db, manifest):
     source=path.relative_to(DATA_DIR).as_posix()
-    started=datetime.now(timezone.utc).isoformat()
     records=load_file(path,source)
     if not records: raise ValueError("No non-empty records/chunks were produced.")
     ids=[meta["chunk_id"] for _,meta in records]
     texts=[text for text,_ in records]
     metas=[meta for _,meta in records]
-    # Upsert every new chunk first. Existing unrelated records are never touched.
-    for start in range(0,len(ids),BATCH_SIZE):
-        stop=start+BATCH_SIZE
-        vectors=model.encode(texts[start:stop],convert_to_numpy=True,
-                             normalize_embeddings=True,show_progress_bar=False).tolist()
-        collection.upsert(ids=ids[start:stop],documents=texts[start:stop],
-                          embeddings=vectors,metadatas=metas[start:stop])
-    # Only after all batches succeed, remove stale IDs belonging to this source.
-    existing=collection.get(where={"source_file":source},include=["metadatas"])
-    keep=set(ids)
-    stale=[old for old in existing.get("ids",[]) if old not in keep]
-    if stale: collection.delete(ids=stale)
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate chunk IDs; check source record identifiers.")
+    db.upsert_documents(ids, texts, metas, batch_size=BATCH_SIZE)
+    stale = db.delete_chunks_for_source_except(source, set(ids))
     manifest.setdefault("files",{})[source]={
         "status":"success","chunk_count":len(ids),
         "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),
         "last_success_at":datetime.now(timezone.utc).isoformat(),"error":None}
-    return len(ids),len(stale)
+    return len(ids),stale
 
 def main():
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(level=Config.LOG_LEVEL,
+                        format="%(asctime)s | %(levelname)s | %(message)s",
+                        handlers=[logging.StreamHandler(),
+                                  logging.FileHandler(LOG_DIR / "ingestion.log", encoding="utf-8")])
     if not DATA_DIR.exists():
         log.error("Dataset folder does not exist: %s",DATA_DIR); return 2
     files=sorted(p for p in DATA_DIR.rglob("*") if p.is_file() and p.suffix.lower() in SUPPORTED
                  and not p.name.startswith("~$") and not p.stem.endswith("_chunks"))
     if not files:
         log.error("No supported source files found in %s",DATA_DIR); return 2
-    client=PersistentClient(path=Config.CHROMA_DB_PATH)
-    collection=client.get_or_create_collection(name=Config.COLLECTION_NAME,
-        metadata={"description":"HeritageGPT Knowledge Base"})
-    model=EmbeddingModel.load_model()
-    manifest=load_manifest(); failures=0
+    db=VectorDatabase()
+    manifest=load_manifest()
+    manifest["collection"] = Config.COLLECTION_NAME
+    failures=0
     log.info("Starting ingestion: %d files | collection=%s | existing vectors=%d",
-             len(files),Config.COLLECTION_NAME,collection.count())
+             len(files),Config.COLLECTION_NAME,db.count())
     for path in files:
         source=path.relative_to(DATA_DIR).as_posix()
         try:
-            count,stale=ingest_one(path,collection,model,manifest)
+            count,stale=ingest_one(path,db,manifest)
             log.info("SUCCESS %s: %d chunks; %d stale chunks removed",source,count,stale)
         except Exception as exc:
             failures+=1
@@ -302,7 +295,10 @@ def main():
                 "last_failed_at":datetime.now(timezone.utc).isoformat()}
             log.exception("FAILED %s",source)
         save_manifest(manifest)
-    log.info("Finished. vectors=%d; failed_files=%d",collection.count(),failures)
+    missing = sorted(set(manifest.get("files", {})) - {p.relative_to(DATA_DIR).as_posix() for p in files})
+    if missing:
+        log.warning("Previously indexed source files now absent (retained for safety): %s", missing)
+    log.info("Finished. vectors=%d; failed_files=%d",db.count(),failures)
     log.info("Manifest saved at %s",MANIFEST)
     return 1 if failures else 0
 

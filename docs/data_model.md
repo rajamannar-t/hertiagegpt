@@ -1,30 +1,8 @@
-# HeritageGPT Data Model
+# Current data model
 
-## Storage Layers
-
-### 1. JSON Knowledge Base
-Stores historical places, temples, forts, museums, festivals, food, and other reference data.
-
-### 2. MongoDB
-Stores users, favorites, reviews, trip plans, and feedback.
-
-### 3. ChromaDB
-Stores embeddings for semantic search and Retrieval-Augmented Generation (RAG).
-
-## MongoDB Collections
-
-- Users
-- Favorites
-- Reviews
-- Trips
-- Feedback
-
-## ID Standards
-
-- TMP000001 → Temple
-- FOR000001 → Fort
-- MUS000001 → Museum
-- BEA000001 → Beach
-- WAT000001 → Waterfall
-- FES000001 → Festival
-- FOO000001 → Food
+Tourism JSON: list of destination records with source ID, name, district,
+tourism type, descriptive fields, optional coordinates and source URL.
+ChromaDB: deterministic chunk ID, text, normalized embedding, and primitive
+metadata including source_file, source_url, record_id, title, chunk_index,
+content_hash and optional page_number. The same source_file/record_id pair is
+used in the retrieval benchmark. No user or trip database is implemented.

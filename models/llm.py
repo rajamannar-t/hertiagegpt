@@ -1,29 +1,43 @@
 """Groq-compatible OpenAI client wrapper."""
 import logging
-from openai import OpenAI
 from config import Config
+from models.prompts import PromptBuilder
 
 logger = logging.getLogger(__name__)
 
-class LLM:
-    def __init__(self):
-        api_key = getattr(Config, "GROQ_API_KEY", None)
-        if not api_key:
-            raise RuntimeError("GROQ_API_KEY is missing. Add it to your .env file.")
-        self.client = OpenAI(api_key=api_key, base_url="https://api.groq.com/openai/v1", timeout=60.0, max_retries=2)
 
-    def generate(self, prompt: str) -> str:
+class GenerationError(RuntimeError):
+    """Provider failure or unusable completion."""
+
+
+class LLM:
+    def __init__(self, client=None):
+        if client is not None:
+            self.client = client
+            return
+        if not Config.GROQ_API_KEY:
+            raise RuntimeError("GROQ_API_KEY is missing. Add it to your .env file.")
+        from openai import OpenAI
+        self.client = OpenAI(api_key=Config.GROQ_API_KEY,
+                             base_url="https://api.groq.com/openai/v1",
+                             timeout=60.0, max_retries=2)
+
+    def generate(self, prompt):
         try:
-            response = self.client.chat.completions.create(
+            result = self.client.chat.completions.create(
                 model=Config.MODEL_NAME,
                 messages=[
-                    {"role": "system", "content": "You are HeritageGPT. Follow the user's grounded-source instructions."},
+                    {"role": "system", "content": PromptBuilder.SYSTEM_INSTRUCTIONS},
                     {"role": "user", "content": prompt},
                 ],
-                temperature=getattr(Config, "TEMPERATURE", 0.2),
-                max_tokens=getattr(Config, "MAX_TOKENS", 1024),
+                temperature=Config.TEMPERATURE,
+                max_tokens=Config.MAX_TOKENS,
             )
-            return (response.choices[0].message.content or "").strip()
+            answer = (result.choices[0].message.content or "").strip()
+            if not answer:
+                raise GenerationError("Empty provider response")
+            return answer
         except Exception as exc:
-            logger.exception("LLM generation failed")
-            return f"I couldn't generate an answer because the language-model service returned an error: {type(exc).__name__}. Please try again."
+            # Do not disclose provider error payloads or credentials to users.
+            logger.warning("LLM generation failed: %s", type(exc).__name__)
+            raise GenerationError("Language-model service could not generate an answer.") from exc
