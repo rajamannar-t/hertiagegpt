@@ -33,6 +33,7 @@ class GatewayIntegrationTest {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/internal/v1/ready", exchange -> {
+                if (rejectProtocolUpgrade(exchange)) return;
                 boolean ok = !"not-ready".equals(MODE.get());
                 respond(exchange, ok ? 200 : 503,
                     ok ? """
@@ -42,6 +43,7 @@ class GatewayIntegrationTest {
                         """);
             });
             server.createContext("/internal/v1/chat", exchange -> {
+                if (rejectProtocolUpgrade(exchange)) return;
                 CHAT_CALLS.incrementAndGet();
                 LAST_BODY.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
                 if ("busy".equals(MODE.get())) {
@@ -66,6 +68,17 @@ class GatewayIntegrationTest {
             server.start();
             return server;
         } catch (IOException e) { throw new IllegalStateException(e); }
+    }
+
+    // Model a strict HTTP/1.1 upstream that does not support h2c.
+    private static boolean rejectProtocolUpgrade(HttpExchange exchange) throws IOException {
+        if (!"HTTP/1.1".equals(exchange.getProtocol()) ||
+            exchange.getRequestHeaders().containsKey("Upgrade") ||
+            exchange.getRequestHeaders().containsKey("HTTP2-Settings")) {
+            respond(exchange, 400, "{\"message\":\"HTTP upgrade not supported\"}");
+            return true;
+        }
+        return false;
     }
 
     private static void respond(HttpExchange exchange, int status, String body) throws IOException {

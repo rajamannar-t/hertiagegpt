@@ -66,6 +66,12 @@ port 8001 in the documented launch command. Java environment variables:
 - HERITAGE_RAG_CONNECT_TIMEOUT (3s)
 - HERITAGE_RAG_READ_TIMEOUT (180s)
 
+Java deliberately uses HTTP/1.1 for the internal FastAPI connection to avoid
+unsupported cleartext HTTP/2 (h2c) upgrade requests on Uvicorn. A 502 gateway
+response is deliberately generic; the Java console records the request ID and
+upstream HTTP status or exception class (never prompts, keys, or upstream bodies).
+Check the matching FastAPI console entry by request ID if the issue persists.
+
 No automatic Java application retry is performed for chat. The existing
 Python SDK and RAG retry behavior is unchanged. The Java timeout is a transport
 deadline, not guaranteed cancellation of Groq work; another chat may receive
