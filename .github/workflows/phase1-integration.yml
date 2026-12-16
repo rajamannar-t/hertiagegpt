@@ -30,7 +30,7 @@ jobs:
       - name: Check dependency consistency
         run: python -m pip check
       - name: Syntax checks
-        run: python -m compileall -q app.py main.py config.py models components pages preprocessing test tests integration_tests styles
+        run: python -m compileall -q app.py main.py config.py models components pages preprocessing test tests integration_tests rag_api styles
       - name: Unit and file-format tests
         run: python -m unittest discover -s tests -v
       - name: Real database, embeddings, retrieval, reranking, evaluation and Streamlit
