@@ -22,3 +22,11 @@ test/phase36_results_*.json
 backend/target/
 .idea/
 *.iml
+
+# React / Vite / Playwright
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.env.local
+frontend/.env.*.local
