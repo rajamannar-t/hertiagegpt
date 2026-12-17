@@ -1,8 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Answer from './Answer.jsx';
+import AuthGate from './AuthGate.jsx';
+import { csrfToken } from './auth.js';
 import { checkReadiness, sendChat } from './api.js';
 import {
-  addThread, appendTurn, chatPayload, deleteThread, DEFAULT_OPTIONS, emptyState,
+  accountStorageKey, addThread, appendTurn, chatPayload, deleteThread, DEFAULT_OPTIONS, emptyState,
   loadConversations, MAX_THREADS, saveConversations,
 } from './conversations.js';
 
@@ -20,7 +22,7 @@ function Brand() {
   </div>;
 }
 
-function Sidebar({ state, busy, open, setOpen, onNew, onSelect, onDelete, onClear }) {
+function Sidebar({ state, user, busy, open, setOpen, onNew, onSelect, onDelete, onClear, onLogout, logoutBusy }) {
   return <>
     {open && <button type="button" className="sidebar-scrim" aria-label="Close conversation menu" onClick={() => setOpen(false)} />}
     <aside className={'sidebar' + (open ? ' open' : '')} aria-label="Conversations">
@@ -38,6 +40,10 @@ function Sidebar({ state, busy, open, setOpen, onNew, onSelect, onDelete, onClea
         </div>)}
       </nav>
       <div className="sidebar-footer">
+        <div className="account-summary">
+          <div><strong>{user.displayName}</strong><small>{user.email}</small></div>
+          <button type="button" className="logout-button" onClick={onLogout} disabled={busy || logoutBusy}>{logoutBusy ? 'Signing out…' : 'Sign out'}</button>
+        </div>
         <p>Conversations are stored only in this browser. Up to {MAX_THREADS} recent conversations.</p>
         <button className="clear-chats" type="button" disabled={busy} onClick={onClear}>Clear all conversations</button>
         <div className="side-divider"/>
@@ -132,8 +138,9 @@ function Composer({ draft, setDraft, options, setOptions, busy, onSubmit, onCanc
   </div>;
 }
 
-export default function App() {
-  const [state, setState] = useState(loadConversations);
+function ChatApp({ user, onLogout, logoutBusy, onExpired }) {
+  const storageKey = accountStorageKey(user.id);
+  const [state, setState] = useState(() => loadConversations(undefined, storageKey));
   const [draft, setDraft] = useState('');
   const [options, setOptions] = useState(DEFAULT_OPTIONS);
   const [readiness, setReadiness] = useState({ state: 'checking' });
@@ -162,7 +169,7 @@ export default function App() {
   }
 
   useEffect(() => { refresh(); return () => readinessRef.current?.abort(); }, []);
-  useEffect(() => { setStorageError(!saveConversations(state)); }, [state]);
+  useEffect(() => { setStorageError(!saveConversations(state, undefined, storageKey)); }, [state, storageKey]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ block: 'end' }); }, [state.activeId, thread.turns.length, pending]);
   useEffect(() => () => requestRef.current?.controller.abort(), []);
 
@@ -200,7 +207,8 @@ export default function App() {
     setPending({ question }); setError(null);
     const timeout = setTimeout(() => { active.timedOut = true; controller.abort(); }, 195000);
     try {
-      const result = await sendChat(body, controller.signal);
+      const token = await csrfToken(controller.signal);
+      const result = await sendChat(body, controller.signal, token);
       if (controller.signal.aborted) return;
       setState(old => appendTurn(old, thread.id, { id: crypto.randomUUID(), question, result }));
       setDraft('');
@@ -210,6 +218,7 @@ export default function App() {
           'The request timed out. The AI service may still be processing it.' :
           'Request stopped in this browser. The AI may still be processing it; wait before retrying.' });
       } else {
+        if (err.status === 401) { onExpired(); return; }
         setError({ message: err.message || 'Request failed. Try again.', code: err.code, requestId: err.requestId });
         if (err.status === 503 || err.code === 'NETWORK_ERROR') refresh();
       }
@@ -227,7 +236,7 @@ export default function App() {
   }
 
   return <div className="app-shell">
-    <Sidebar state={state} busy={busy} open={sidebarOpen} setOpen={setSidebarOpen}
+    <Sidebar state={state} user={user} busy={busy} open={sidebarOpen} setOpen={setSidebarOpen} onLogout={onLogout} logoutBusy={logoutBusy}
       onNew={newChat} onSelect={select} onDelete={removeChat} onClear={clearChats}/>
     <main className="workspace">
       <header className="top-bar">
@@ -264,4 +273,9 @@ export default function App() {
         onSubmit={submit} onCancel={() => requestRef.current?.controller.abort()} inputRef={inputRef}/>
     </main>
   </div>;
+}
+
+export default function App() {
+  return <AuthGate>{(user, onLogout, logoutBusy, onExpired) =>
+    <ChatApp key={user.id} user={user} onLogout={onLogout} logoutBusy={logoutBusy} onExpired={onExpired}/>}</AuthGate>;
 }

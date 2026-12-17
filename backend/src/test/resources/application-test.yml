@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:heritage_auth;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ''
+heritage:
+  auth:
+    # Test fixture ONLY, intentionally public. Never deploy this key.
+    jwt-secret: 'dGVzdC1vbmx5LWhlcml0YWdlZ3B0LWF1dGgtc2VjcmV0LTMyaXRz'
+    ttl: 30m
+    secure-cookie: false

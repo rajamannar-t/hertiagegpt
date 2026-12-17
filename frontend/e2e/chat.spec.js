@@ -1,6 +1,21 @@
 // Run only against the deterministic Phase 4 fixture behind Java, never a live Groq key.
 import { expect, test } from '@playwright/test';
 
+async function signup(page, email, name = 'Test learner') {
+  await page.getByRole('button', { name: 'Create an account', exact: true }).click();
+  await page.getByLabel('Display name').fill(name);
+  await page.getByLabel('Email address').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill('fixture-only-password-123');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByText('AI service ready')).toBeVisible();
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await signup(page, 'e2e-' + crypto.randomUUID() + '@example.test');
+});
+
 test('real chat flow, source expansion, bounded follow-up and persistent local history', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByText('AI service ready')).toBeVisible();
@@ -64,4 +79,25 @@ test('mobile layout stays within viewport and conversation sidebar opens', async
   await expect(page.getByRole('button', { name: 'New conversation', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Close conversation menu' }).click({ position: { x: 380, y: 300 } });
   await expect(page.getByRole('textbox', { name: 'Ask a question' })).toBeVisible();
+});
+
+test('account logout and login isolate browser chat history and preserve same-user history', async ({ page }) => {
+  const userEmail = await page.locator('.account-summary small').innerText();
+  await page.getByRole('textbox', { name: 'Ask a question' }).fill('Private conversation');
+  await page.getByRole('button', { name: 'Send' }).click();
+  await expect(page.getByRole('article', { name: 'HeritageGPT answer' })).toHaveCount(1);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await signup(page, 'e2e-second-' + crypto.randomUUID() + '@example.test', 'Second learner');
+  await expect(page.getByRole('article', { name: 'HeritageGPT answer' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Open conversation: Private conversation' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Welcome back' })).toBeVisible();
+  await page.getByLabel('Email address').fill(userEmail);
+  await page.getByLabel('Password', { exact: true }).fill('incorrect-password');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('alert')).toContainText('Incorrect email or password');
+  await page.getByLabel('Password', { exact: true }).fill('fixture-only-password-123');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(page.getByRole('article', { name: 'HeritageGPT answer' })).toHaveCount(1);
 });
