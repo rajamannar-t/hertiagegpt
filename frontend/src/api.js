@@ -6,7 +6,12 @@ export const STATUSES = new Set([
 ]);
 
 const MESSAGES = {
-  INVALID_REQUEST: 'Check the question, language and filter limits.',
+  INVALID_REQUEST: 'Check the required fields and input limits.',
+  AUTH_REQUIRED: 'Please sign in again.',
+  INVALID_CREDENTIALS: 'Incorrect email or password.',
+  EMAIL_IN_USE: 'An account could not be created with these details. Try signing in.',
+  CSRF_REQUIRED: 'The security token expired. Refresh and retry.',
+  AUTH_DB_UNAVAILABLE: 'The account database is unavailable. Try again later.',
   RAG_UNAVAILABLE: 'The AI service is unavailable or busy. Check both backend services and try again.',
   RAG_TIMEOUT: 'The AI service took too long. Please try a shorter question.',
   RAG_INVALID_RESPONSE: 'The AI service returned an unexpected response. Please try again.',
@@ -22,18 +27,19 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, options = {}) {
+export async function request(path, options = {}) {
   let response;
   try {
     response = await fetch(path, {
       ...options, headers: { Accept: 'application/json', ...options.headers },
-      cache: 'no-store',
+      cache: 'no-store', credentials: 'same-origin',
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
     throw new ApiError('Cannot reach Spring Boot. Check that the backend is running.', 'NETWORK_ERROR');
   }
   const requestId = response.headers.get('X-Request-ID') || '';
+  if (response.status === 204) return null;
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     // The readiness endpoint returns a structured 503, not necessarily an error object.
@@ -70,9 +76,9 @@ export function validChatResult(data) {
     (data.status === 'success' ? data.sources.length > 0 : !data.sources.length && !data.mapMarkers.length);
 }
 
-export async function sendChat(body, signal) {
+export async function sendChat(body, signal, csrfToken) {
   const data = await request('/api/chat', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json', ...(csrfToken ? { 'X-XSRF-TOKEN': csrfToken } : {}) },
     body: JSON.stringify(body), signal,
   });
   if (!validChatResult(data)) throw new ApiError('The backend returned an invalid answer.', 'INVALID_RESPONSE', data.requestId);

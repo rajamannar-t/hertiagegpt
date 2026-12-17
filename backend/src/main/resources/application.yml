@@ -7,10 +7,24 @@ server:
 spring:
   application:
     name: HeritageGPT
+  datasource:
+    url: ${HERITAGE_DB_URL:jdbc:mysql://127.0.0.1:3306/heritagegpt?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true}
+    username: ${HERITAGE_DB_USER:heritage_app}
+    password: ${HERITAGE_DB_PASSWORD}
+  flyway:
+    enabled: true
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+springdoc:
+  swagger-ui:
+    csrf:
+      enabled: true
 heritage:
+  auth:
+    jwt-secret: ${HERITAGE_JWT_SECRET}
+    ttl: ${HERITAGE_JWT_TTL:30m}
+    secure-cookie: ${HERITAGE_COOKIE_SECURE:false}
   rag:
     base-url: ${HERITAGE_RAG_URL:http://127.0.0.1:8001}
     connect-timeout: ${HERITAGE_RAG_CONNECT_TIMEOUT:3s}

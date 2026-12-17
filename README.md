@@ -350,6 +350,11 @@ See [history corpus card and source register](docs/ap_heritage_history_v1.md).
 
 ## Phase 4.1–4.2 — Java Spring Boot backend (v1.4.0)
 
+**Current checkout:** Phase 4.4 adds required MySQL/JWT configuration and
+authentication. Follow [the Phase 4.4 setup](docs/phase4_auth.md) before
+starting Java. The historical unauthenticated chat example below requires an
+authenticated session and CSRF header in Phase 4.4.
+
 HeritageGPT can now run as a local two-service application. Spring Boot owns
 the public-facing REST contract; FastAPI adapts the existing Python RAG engine.
 The Streamlit interface, datasets, ingestion, retrieval and evaluation remain
@@ -405,6 +410,9 @@ to the internet until authentication, authorization and deployment hardening
 are implemented.
 
 ## Phase 4.3 — React frontend (v1.4.1)
+
+**Current checkout:** configure MySQL and the JWT signing key as described in
+[Phase 4.4](docs/phase4_auth.md) before starting the Java service or packaged jar.
 
 A plain JavaScript React application in `frontend/` connects to the existing
 Spring Boot endpoints, not directly to FastAPI or Groq. It offers English and
@@ -466,3 +474,15 @@ GitHub Actions runs browser tests through the real Spring Boot → FastAPI
 fixture connection, in both Vite development and packaged static modes.
 A live Groq test and human citation review remain necessary before merging.
 See [frontend contract and testing](docs/phase4_frontend.md).
+
+## Phase 4.4 — User accounts with MySQL (v1.4.2)
+
+React registration, sign-in and sign-out now connect to Spring Security.
+MySQL stores unique users, BCrypt password hashes and revocable JWT sessions.
+SQL schema migrations are versioned with Flyway, and chat requires a signed-in
+user and a valid CSRF token. ChromaDB remains the vector database.
+The existing browser history is scoped to an account; server-stored chat
+history and feedback are planned for Phase 4.5.
+
+See [MySQL and authentication setup, API contract and verification](docs/phase4_auth.md)
+for Windows PowerShell, the SQL commands, and local testing instructions.

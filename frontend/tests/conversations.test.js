@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  addThread, appendTurn, chatPayload, citationNumbers, createThread, DEFAULT_OPTIONS,
+  accountStorageKey, addThread, appendTurn, chatPayload, citationNumbers, createThread, DEFAULT_OPTIONS,
   deleteThread, emptyState, loadConversations, MAX_THREADS, MAX_TURNS,
   outgoingHistory, saveConversations, STORAGE_KEY,
 } from '../src/conversations.js';
@@ -71,4 +71,16 @@ test('storage round-trip and corrupted data recovery', () => {
   store.setItem(STORAGE_KEY, JSON.stringify({ activeId: 'x', threads: [{ id: 'x', title: 'Bad', turns: [{ id: 'a', question: 'Q', result: {} }] }] }));
   assert.equal(loadConversations(store).threads[0].turns.length, 0);
   assert.equal(saveConversations(state, { setItem() { throw new Error('quota'); } }), false);
+});
+
+test('account storage keys isolate histories without migrating anonymous conversations', () => {
+  const store = storage();
+  let state = emptyState();
+  state = appendTurn(state, state.activeId, turn(1));
+  const alice = accountStorageKey('alice');
+  const bob = accountStorageKey('bob');
+  saveConversations(state, store, alice);
+  assert.deepEqual(loadConversations(store, alice), state);
+  assert.equal(loadConversations(store, bob).threads[0].turns.length, 0);
+  assert.equal(loadConversations(store).threads[0].turns.length, 0);
 });

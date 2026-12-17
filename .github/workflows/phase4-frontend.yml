@@ -10,7 +10,28 @@ permissions:
 jobs:
   frontend:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    # Isolated CI database. These credentials are test fixtures, not deployable secrets.
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-root-test-only
+          MYSQL_DATABASE: heritagegpt
+          MYSQL_USER: heritage_test
+          MYSQL_PASSWORD: ci-account-test-only
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=30
+    env:
+      HERITAGE_DB_URL: jdbc:mysql://127.0.0.1:3306/heritagegpt?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+      HERITAGE_DB_USER: heritage_test
+      HERITAGE_DB_PASSWORD: ci-account-test-only
+      HERITAGE_JWT_SECRET: dGVzdC1vbmx5LWhlcml0YWdlZ3B0LWF1dGgtc2VjcmV0LTMyaXRz
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

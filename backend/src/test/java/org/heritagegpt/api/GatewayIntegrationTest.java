@@ -12,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -20,6 +22,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@ActiveProfiles("test")
 @AutoConfigureMockMvc
 class GatewayIntegrationTest {
     private static final AtomicReference<String> MODE = new AtomicReference<>("ok");
@@ -28,6 +31,8 @@ class GatewayIntegrationTest {
     private static final HttpServer UPSTREAM = server();
 
     @Autowired MockMvc mvc;
+    private TestSession auth;
+    private MockHttpServletRequestBuilder chat() { return auth.authorize(post("/api/chat")); }
 
     private static HttpServer server() {
         try {
@@ -93,7 +98,7 @@ class GatewayIntegrationTest {
         registry.add("heritage.rag.base-url", () -> "http://127.0.0.1:" + UPSTREAM.getAddress().getPort());
     }
 
-    @BeforeEach void reset() { MODE.set("ok"); CHAT_CALLS.set(0); LAST_BODY.set(""); }
+    @BeforeEach void reset() throws Exception { MODE.set("ok"); CHAT_CALLS.set(0); LAST_BODY.set(""); auth = TestSession.register(mvc); }
     @AfterAll static void stop() { UPSTREAM.stop(0); }
 
     @Test void healthAndReadiness() throws Exception {
@@ -105,7 +110,7 @@ class GatewayIntegrationTest {
     }
 
     @Test void chatForwardsUnicodeAndPreservesCitations() throws Exception {
-        var result = mvc.perform(post("/api/chat").contentType("application/json").content("""
+        var result = mvc.perform(chat().contentType("application/json").content("""
             {"question":"బొర్రా గుహలు","language":"telugu","topK":3,
              "filters":{"district":"Alluri"},"history":[{"query":"Araku","citedTitles":["Borra Caves"]}]}
             """)).andExpect(status().isOk())
@@ -125,7 +130,7 @@ class GatewayIntegrationTest {
                 "{\"question\":\"test\",\"language\":\"hindi\"}",
                 "{\"question\":\"test\",\"history\":[{\"query\":\"\"}]}",
                 "{\"question\":\"test\",\"extra\":true}"}) {
-            mvc.perform(post("/api/chat").contentType("application/json").content(body))
+            mvc.perform(chat().contentType("application/json").content(body))
                 .andExpect(status().isBadRequest()).andExpect(jsonPath("$.code").value("INVALID_REQUEST"));
         }
         assertEquals(0, CHAT_CALLS.get());
@@ -133,12 +138,12 @@ class GatewayIntegrationTest {
 
     @Test void unavailableAndMalformedResponsesAreSafe() throws Exception {
         MODE.set("busy");
-        mvc.perform(post("/api/chat").contentType("application/json").content("{\"question\":\"test\"}"))
+        mvc.perform(chat().contentType("application/json").content("{\"question\":\"test\"}"))
             .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("RAG_UNAVAILABLE"))
             .andExpect(result -> assertFalse(result.getResponse().getContentAsString().contains("private-provider-detail")));
         for (String mode : new String[]{"malformed", "bad-id"}) {
             MODE.set(mode);
-            mvc.perform(post("/api/chat").contentType("application/json").content("{\"question\":\"test\"}"))
+            mvc.perform(chat().contentType("application/json").content("{\"question\":\"test\"}"))
                 .andExpect(status().isBadGateway()).andExpect(jsonPath("$.code").value("RAG_INVALID_RESPONSE"));
         }
     }

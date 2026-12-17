@@ -1,6 +1,7 @@
 import { validChatResult } from './api.js';
 
 export const STORAGE_KEY = 'heritagegpt.conversations.v1';
+export const accountStorageKey = userId => STORAGE_KEY + '.account.' + userId;
 export const MAX_THREADS = 12;
 export const MAX_TURNS = 30;
 export const DEFAULT_OPTIONS = { language: 'auto', district: '', category: '', topK: 5, itinerary: false };
@@ -15,9 +16,9 @@ export function emptyState() {
 }
 
 // Ignore corrupted or older local storage without breaking startup.
-export function loadConversations(storage) {
+export function loadConversations(storage, key = STORAGE_KEY) {
   try {
-    const data = JSON.parse((storage ?? globalThis.localStorage).getItem(STORAGE_KEY));
+    const data = JSON.parse((storage ?? globalThis.localStorage).getItem(key));
     if (!data || !Array.isArray(data.threads)) return emptyState();
     const seen = new Set();
     const threads = data.threads.filter(thread =>
@@ -34,8 +35,8 @@ export function loadConversations(storage) {
   } catch { return emptyState(); }
 }
 
-export function saveConversations(state, storage) {
-  try { (storage ?? globalThis.localStorage).setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+export function saveConversations(state, storage, key = STORAGE_KEY) {
+  try { (storage ?? globalThis.localStorage).setItem(key, JSON.stringify(state)); return true; }
   catch { return false; }
 }
 
